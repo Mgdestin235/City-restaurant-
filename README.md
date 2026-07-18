@@ -17,7 +17,7 @@ Un seul fichier `index.html`, aucun serveur requis : ouvrez-le dans un navigateu
 
 ## Installer comme une application (recommandé)
 
-1. Ouvrir **https://mgdestin235.github.io/City-restaurant-/** dans Chrome ou Edge.
+1. Ouvrir **https://mgdestin235.github.io/City-restaurant-/** dans Chrome.
 2. Cliquer sur l'icône **« Installer »** dans la barre d'adresse (ou menu ⋮ → *Installer CITY RESTAURANT*).
 3. L'application s'installe avec sa propre icône et sa propre fenêtre, **fonctionne même sans internet**, et se met à jour automatiquement à chaque nouvelle version publiée ici.
 
