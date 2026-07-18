@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#2D5C9E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
 <title>CITY RESTAURANT — Gestion</title>
 <style>
   :root{
@@ -1453,6 +1456,10 @@ setInterval(() => {
     lockNow("Verrouillage automatique après inactivité");
 }, 30000);
 if (DB.securite) showLock("login"); else showLock("setup");
+/* Mode application installable + hors-ligne (uniquement sur le site en ligne) */
+if ("serviceWorker" in navigator && location.hostname.endsWith("github.io")) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
 </script>
 
 </body>

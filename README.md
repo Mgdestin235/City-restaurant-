@@ -15,11 +15,29 @@ Un seul fichier `index.html`, aucun serveur requis : ouvrez-le dans un navigateu
 - **Rapports** — recettes sur 7 jours, répartition par mode de paiement, export CSV
 - **Paramètres** — identité du restaurant, NIF, TVA, nombre de tables, sauvegarde/restauration JSON
 
-## Utilisation
+## Installer comme une application (recommandé)
 
-1. Ouvrir `index.html` dans un navigateur moderne (Chrome, Edge, Firefox).
+1. Ouvrir **https://mgdestin235.github.io/City-restaurant-/** dans Chrome ou Edge.
+2. Cliquer sur l'icône **« Installer »** dans la barre d'adresse (ou menu ⋮ → *Installer CITY RESTAURANT*).
+3. L'application s'installe avec sa propre icône et sa propre fenêtre, **fonctionne même sans internet**, et se met à jour automatiquement à chaque nouvelle version publiée ici.
+
+Sur téléphone/tablette Android : menu ⋮ → **« Ajouter à l'écran d'accueil »**.
+
+## Utilisation sans internet (alternative)
+
+1. Télécharger `index.html` et l'ouvrir dans un navigateur moderne (Chrome, Edge, Firefox).
 2. Les données sont enregistrées localement dans le navigateur de l'appareil (localStorage).
-3. Faire des sauvegardes régulières via **Paramètres → Télécharger une sauvegarde (JSON)**.
+3. Faire des sauvegardes régulières via **Paramètres → Sauvegarde chiffrée**.
+
+## Sécurité
+
+- Verrouillage par code secret (haché PBKDF2-SHA-256, jamais stocké en clair)
+- Blocage progressif après 5 échecs de connexion
+- Profils **Administrateur** (accès complet) et **Caissier** (caisse, commandes, tables uniquement)
+- Verrouillage automatique après 10 minutes d'inactivité
+- Journal d'activité des actions sensibles (annulations, suppressions, changements de prix…)
+- Sauvegardes chiffrées AES-256-GCM
+- Politique CSP interdisant toute connexion sortante (anti-exfiltration)
 
 > ⚠️ Version mono-poste : chaque appareil a ses propres données. La version
 > multi-postes (caisse + cuisine + gérant synchronisés) nécessitera un serveur
