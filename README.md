@@ -9,9 +9,9 @@ Un seul fichier `index.html`, aucun serveur requis : ouvrez-le dans un navigateu
 - **Caisse (POS)** — interface tactile, sur place / à emporter / livraison, paiement espèces (calcul de la monnaie), Mobile Money et carte, reçu imprimable
 - **Commandes** — suivi cuisine : en attente → en préparation → prête → terminée
 - **Tables** — plan des tables libre/occupée, commande directe depuis une table
-- **Menu** — catégories et plats avec prix en FCFA, disponibilité
+- **Menu** — catégories avec images et plats avec prix en FCFA, disponibilité
 - **Stock** — quantités, seuils d'alerte, ajustements rapides
-- **Factures** — numérotation automatique (FACT-AAAA-NNN), TVA 18 %, montant en toutes lettres, impression A4
+- **Factures** — numérotation automatique (FACT-AAAA-NNN), TVA 18 %, montant en toutes lettres, impression format ticket 72 mm (imprimantes thermiques 80 mm)
 - **Rapports** — recettes sur 7 jours, répartition par mode de paiement, export CSV
 - **Paramètres** — identité du restaurant, NIF, TVA, nombre de tables, sauvegarde/restauration JSON
 
