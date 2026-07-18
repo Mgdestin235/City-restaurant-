@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>CITY RESTAURANT — Gestion</title>
 <style>
   :root{
@@ -237,6 +238,13 @@
   .inv-sign{text-align:center}
   .inv-sign .line{margin-top:44px; border-top:1px solid var(--ink2); padding-top:4px; color:var(--ink2)}
 
+  /* ===== Verrouillage ===== */
+  #lock{position:fixed; inset:0; background:var(--ground); z-index:100; display:none; align-items:center; justify-content:center; padding:20px}
+  .lock-card{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:28px 24px; width:100%; max-width:340px; text-align:center; box-shadow:var(--shadow)}
+  .lock-card p{color:var(--ink2); font-size:13.5px; margin:10px 0 4px; text-align:left}
+  .lock-card input{text-align:center; font-size:19px; letter-spacing:.25em; width:100%; margin-top:10px}
+  .lock-err{color:var(--danger); font-size:13px; min-height:18px; margin:8px 0}
+
   /* ===== Toast ===== */
   #toast{position:fixed; left:50%; bottom:26px; transform:translate(-50%,20px); background:var(--ink); color:var(--ground); padding:10px 18px; border-radius:99px; font-weight:600; font-size:14px; opacity:0; pointer-events:none; transition:.25s; z-index:60}
   #toast.show{opacity:1; transform:translate(-50%,0)}
@@ -277,7 +285,7 @@
       <div class="sub" id="brand-city">N'Djamena · Tchad</div>
     </div>
     <nav id="nav"></nav>
-    <div class="foot">MVP local · données enregistrées<br>dans ce navigateur</div>
+    <div class="foot" id="side-foot"></div>
   </aside>
   <main id="main"></main>
 </div>
@@ -290,6 +298,7 @@
 </div>
 <div id="toast" role="status"></div>
 <div id="print-area"></div>
+<div id="lock"></div>
 
 <script>
 "use strict";
@@ -330,6 +339,7 @@ function seedData() {
   return {
     settings: { nom: "CITY RESTAURANT", ville: "N'Djamena · Tchad", devise: "FCFA", tva: 18, nbTables: 12, nif: "", tel: "" },
     cats, produits, stock, commandes: [], counter: {}, factures: [], counterF: 0, menuV2: true,
+    journal: [], securite: null,
   };
 }
 
@@ -340,6 +350,7 @@ DB.factures = DB.factures || [];
 DB.counterF = DB.counterF || 0;
 DB.settings.nif = DB.settings.nif || "";
 DB.settings.tel = DB.settings.tel || "";
+DB.journal = DB.journal || [];
 /* Migration vers la carte officielle (v2) : remplace l'ancien menu de démonstration
    mais conserve les catégories et plats ajoutés à la main, les commandes, factures et le stock. */
 if (!DB.menuV2) {
@@ -414,6 +425,116 @@ $("#modal-bg") && document.getElementById("modal-bg").addEventListener("click", 
   if (e.target.id === "modal-bg") closeModal();
 });
 
+/* ================= Sécurité ================= */
+let currentRole = null;
+let lastActivity = Date.now();
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const newSalt = () => b64(crypto.getRandomValues(new Uint8Array(16)));
+
+async function hashPin(pin, saltB64) {
+  const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt: b64d(saltB64), iterations: 100000, hash: "SHA-256" }, km, 256);
+  return b64(bits);
+}
+async function deriveAes(pw, saltB64) {
+  const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: b64d(saltB64), iterations: 150000, hash: "SHA-256" },
+    km, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+
+function logJ(action) {
+  DB.journal.unshift({ t: new Date().toISOString(), role: currentRole || "—", action });
+  if (DB.journal.length > 500) DB.journal.length = 500;
+}
+
+const CAISSIER_VIEWS = ["caisse", "commandes", "tables"];
+const canSee = id => currentRole === "admin" || CAISSIER_VIEWS.includes(id);
+
+function showLock(mode) {
+  currentRole = null;
+  const L = document.getElementById("lock");
+  document.getElementById("app").style.display = "none";
+  L.style.display = "flex";
+  const brand = `<div class="mark" style="display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700">
+    <span class="dot" style="width:10px;height:10px;border-radius:3px;background:var(--gold);display:inline-block"></span>${esc(DB.settings.nom)}</div>`;
+  if (mode === "setup") {
+    L.innerHTML = `<div class="lock-card">${brand}
+      <p>Première utilisation : définissez le <b>code secret administrateur</b> (4 à 8 chiffres).
+      Il sera exigé à chaque ouverture du logiciel. Notez-le en lieu sûr : sans lui, l'accès est impossible.</p>
+      <input id="lk-pin1" type="password" inputmode="numeric" maxlength="8" placeholder="Code" autocomplete="off">
+      <input id="lk-pin2" type="password" inputmode="numeric" maxlength="8" placeholder="Confirmer le code" autocomplete="off">
+      <div class="lock-err" id="lk-err"></div>
+      <button class="btn primary" style="width:100%" onclick="doSetupPin()">Activer la protection</button>
+    </div>`;
+  } else {
+    L.innerHTML = `<div class="lock-card">${brand}
+      <p style="text-align:center">Logiciel verrouillé — entrez votre code secret.</p>
+      <input id="lk-pin" type="password" inputmode="numeric" maxlength="8" placeholder="Code" autocomplete="off"
+        onkeydown="if(event.key==='Enter')doLogin()">
+      <div class="lock-err" id="lk-err"></div>
+      <button class="btn primary" style="width:100%" onclick="doLogin()">Déverrouiller</button>
+    </div>`;
+    setTimeout(() => { const i = document.getElementById("lk-pin"); if (i) i.focus(); }, 80);
+  }
+}
+async function doSetupPin() {
+  const p1 = document.getElementById("lk-pin1").value, p2 = document.getElementById("lk-pin2").value;
+  const err = document.getElementById("lk-err");
+  if (!/^\d{4,8}$/.test(p1)) { err.textContent = "Le code doit contenir 4 à 8 chiffres."; return; }
+  if (p1 !== p2) { err.textContent = "Les deux codes ne sont pas identiques."; return; }
+  const salt = newSalt();
+  DB.securite = { adminSalt: salt, adminHash: await hashPin(p1, salt), tentatives: 0, blocage: 0 };
+  currentRole = "admin";
+  logJ("Protection activée — code administrateur défini");
+  save();
+  unlockApp();
+  toast("Protection activée");
+}
+async function doLogin() {
+  const sec = DB.securite, err = document.getElementById("lk-err");
+  const now = Date.now();
+  if (sec.blocage && now < sec.blocage) {
+    err.textContent = `Trop d'échecs. Réessayez dans ${Math.ceil((sec.blocage - now) / 1000)} s.`;
+    return;
+  }
+  const pin = document.getElementById("lk-pin").value;
+  if (!pin) return;
+  let role = null;
+  if (await hashPin(pin, sec.adminSalt) === sec.adminHash) role = "admin";
+  else if (sec.caissierSalt && await hashPin(pin, sec.caissierSalt) === sec.caissierHash) role = "caissier";
+  if (!role) {
+    sec.tentatives = (sec.tentatives || 0) + 1;
+    logJ("Échec de connexion (code erroné)");
+    if (sec.tentatives >= 5) {
+      sec.blocage = now + Math.min(30000 * Math.pow(2, sec.tentatives - 5), 600000);
+      err.textContent = "Trop d'échecs — accès bloqué temporairement.";
+    } else err.textContent = `Code incorrect (tentative ${sec.tentatives}/5 avant blocage).`;
+    save();
+    document.getElementById("lk-pin").value = "";
+    return;
+  }
+  sec.tentatives = 0; sec.blocage = 0;
+  currentRole = role;
+  logJ("Connexion réussie (" + (role === "admin" ? "administrateur" : "caissier") + ")");
+  save();
+  unlockApp();
+}
+function unlockApp() {
+  document.getElementById("lock").style.display = "none";
+  document.getElementById("app").style.display = "flex";
+  view = canSee(view) ? view : (currentRole === "caissier" ? "caisse" : "dash");
+  lastActivity = Date.now();
+  render();
+}
+function lockNow(reason) {
+  if (currentRole) { logJ(reason || "Verrouillage manuel"); save(); }
+  closeModal();
+  showLock("login");
+}
+
 /* ================= Navigation ================= */
 const VIEWS = [
   ["dash", "Tableau de bord", '<path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/>'],
@@ -430,17 +551,25 @@ let view = "dash";
 
 function renderNav() {
   const nb = DB.commandes.filter(enCours).length;
-  $("#nav").innerHTML = VIEWS.map(([id, nom, icon]) => `
+  $("#nav").innerHTML = VIEWS.filter(([id]) => canSee(id)).map(([id, nom, icon]) => `
     <button class="${view === id ? "on" : ""}" onclick="go('${id}')">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>
       ${nom}${id === "commandes" && nb ? `<span class="badge num">${nb}</span>` : ""}
-    </button>`).join("");
+    </button>`).join("") + `
+    <button onclick="lockNow()" style="color:var(--danger)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+      Verrouiller</button>`;
 }
-function go(v) { view = v; render(); }
+function go(v) {
+  if (!canSee(v)) { toast("Accès réservé à l'administrateur"); return; }
+  view = v; render();
+}
 
 function render() {
+  if (!currentRole) return;
   $("#brand-name").textContent = DB.settings.nom;
   $("#brand-city").textContent = DB.settings.ville;
+  $("#side-foot").innerHTML = `Profil : <b>${currentRole === "admin" ? "Administrateur" : "Caissier"}</b><br>Verrouillage auto après 10 min`;
   renderNav();
   ({ dash: vDash, caisse: vCaisse, commandes: vCommandes, tables: vTables,
      menu: vMenu, stock: vStock, factures: vFactures, rapports: vRapports, parametres: vParams }[view])();
@@ -705,7 +834,9 @@ function setStatut(id, st) {
 function cancelOrder(id) {
   const c = DB.commandes.find(x => x.id === id);
   askConfirm("Annuler la commande " + c.num + " ?", () => {
-    c.statut = "annulee"; save(); render();
+    c.statut = "annulee";
+    logJ(`Annulation de la commande ${c.num} (${fmt(c.total)})`);
+    save(); render();
     toast("Commande " + c.num + " annulée");
   }, true);
 }
@@ -775,7 +906,9 @@ function toggleDispo(id) { const p = DB.produits.find(x => x.id === id); p.dispo
 function delProd(id) {
   const p = DB.produits.find(x => x.id === id);
   askConfirm(`Supprimer « ${esc(p.nom)} » du menu ?`, () => {
-    DB.produits = DB.produits.filter(x => x.id !== id); save(); render();
+    DB.produits = DB.produits.filter(x => x.id !== id);
+    logJ(`Suppression du plat « ${p.nom} »`);
+    save(); render();
   }, true);
 }
 function editProd(id) {
@@ -793,7 +926,11 @@ function editProd(id) {
 function saveProd(id) {
   const nom = $("#f-nom").value.trim(), cat = $("#f-cat").value, prix = +$("#f-prix").value;
   if (!nom || !(prix > 0)) { toast("Renseignez un nom et un prix valides"); return; }
-  if (id) { const p = DB.produits.find(x => x.id === id); Object.assign(p, { nom, cat, prix }); }
+  if (id) {
+    const p = DB.produits.find(x => x.id === id);
+    if (p.prix !== prix) logJ(`Prix modifié : ${p.nom} ${p.prix} → ${prix} ${DB.settings.devise}`);
+    Object.assign(p, { nom, cat, prix });
+  }
   else DB.produits.push({ id: uid(), nom, cat, prix, dispo: true });
   save(); closeModal(); render(); toast("Menu mis à jour");
 }
@@ -950,7 +1087,9 @@ function saveFacture(orderId) {
     paiement: c.paiement ? { ...c.paiement } : null,
     client: { nom, nif: $("#fc-nif").value.trim(), tel: $("#fc-tel").value.trim() },
   };
-  DB.factures.unshift(f); save();
+  DB.factures.unshift(f);
+  logJ(`Facture ${f.num} créée pour « ${f.client.nom} » (${fmt(f.total)})`);
+  save();
   closeModal(); toast("Facture " + f.num + " créée");
   showFacture(f.id);
 }
@@ -1002,7 +1141,9 @@ function printFacture(id) {
 function delFacture(id) {
   const f = DB.factures.find(x => x.id === id);
   askConfirm("Supprimer la facture " + f.num + " ? Son numéro ne sera pas réutilisé.", () => {
-    DB.factures = DB.factures.filter(x => x.id !== id); save(); render();
+    DB.factures = DB.factures.filter(x => x.id !== id);
+    logJ(`Suppression de la facture ${f.num} (${fmt(f.total)})`);
+    save(); render();
   }, true);
 }
 
@@ -1096,14 +1237,89 @@ function vParams() {
         <p style="margin:0 0 12px;color:var(--ink2);font-size:13.5px">
           Les données sont enregistrées dans ce navigateur uniquement. Faites une sauvegarde régulière pour ne rien perdre.</p>
         <div style="display:flex;flex-direction:column;gap:8px">
-          <button class="btn" onclick="backupJSON()">Télécharger une sauvegarde (JSON)</button>
+          <button class="btn primary" onclick="backupChiffre()">Sauvegarde chiffrée AES-256 (recommandée)</button>
+          <button class="btn" onclick="backupJSON()">Sauvegarde simple (JSON non chiffré)</button>
           <label class="btn" style="text-align:center">Restaurer une sauvegarde
             <input type="file" accept=".json,application/json" style="display:none" onchange="restoreJSON(this)"></label>
           <button class="btn" onclick="demoDay()">Injecter une journée de démonstration</button>
           <button class="btn danger" onclick="resetAll()">Tout réinitialiser</button>
         </div>
       </div>
+      <div class="card pad">
+        <div class="label" style="margin-bottom:12px">Sécurité</div>
+        <p style="margin:0 0 12px;color:var(--ink2);font-size:13.5px">
+          Codes stockés sous forme hachée (PBKDF2-SHA-256, jamais en clair). Blocage progressif après 5 échecs.
+          Verrouillage automatique après 10 minutes d'inactivité.</p>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn" onclick="chgPinAdmin()">Changer le code administrateur</button>
+          <button class="btn" onclick="setPinCaissier()">${S && DB.securite && DB.securite.caissierHash ? "Changer" : "Créer"} le code caissier</button>
+          ${DB.securite && DB.securite.caissierHash ? `<button class="btn danger" onclick="delPinCaissier()">Supprimer le code caissier</button>` : ""}
+        </div>
+        <p style="margin:12px 0 0;color:var(--ink2);font-size:12.5px">
+          Le profil <b>Caissier</b> n'accède qu'à la Caisse, aux Commandes et aux Tables —
+          pas au menu, aux prix, aux rapports ni aux paramètres.</p>
+      </div>
+      <div class="card pad" style="grid-column:1/-1">
+        <div class="label" style="margin-bottom:12px">Journal d'activité (${DB.journal.length} entrée(s), 500 max)</div>
+        <div style="max-height:280px;overflow-y:auto">
+          ${DB.journal.length ? `<table><thead><tr><th>Date · heure</th><th>Profil</th><th>Action</th></tr></thead><tbody>
+            ${DB.journal.slice(0, 60).map(j => `<tr>
+              <td class="num" style="white-space:nowrap">${j.t.slice(0, 10)} ${hhmm(j.t)}</td>
+              <td>${j.role === "admin" ? "Admin" : j.role === "caissier" ? "Caissier" : "—"}</td>
+              <td>${esc(j.action)}</td></tr>`).join("")}
+          </tbody></table>` : `<div class="empty">Aucune action enregistrée pour l'instant.</div>`}
+        </div>
+      </div>
     </div>`;
+}
+
+/* ===== Gestion des codes ===== */
+function chgPinAdmin() {
+  openModal("Changer le code administrateur", `
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="field"><span>Code actuel</span><input id="pn-old" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+      <div class="field"><span>Nouveau code (4 à 8 chiffres)</span><input id="pn-n1" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+      <div class="field"><span>Confirmer le nouveau code</span><input id="pn-n2" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+      <button class="btn primary" onclick="doChgAdmin()">Changer le code</button>
+    </div>`);
+}
+async function doChgAdmin() {
+  const sec = DB.securite;
+  const old = $("#pn-old").value, n1 = $("#pn-n1").value, n2 = $("#pn-n2").value;
+  if (await hashPin(old, sec.adminSalt) !== sec.adminHash) { toast("Code actuel incorrect"); return; }
+  if (!/^\d{4,8}$/.test(n1)) { toast("Le nouveau code doit contenir 4 à 8 chiffres"); return; }
+  if (n1 !== n2) { toast("Les deux codes ne sont pas identiques"); return; }
+  sec.adminSalt = newSalt();
+  sec.adminHash = await hashPin(n1, sec.adminSalt);
+  logJ("Code administrateur modifié");
+  save(); closeModal(); render(); toast("Code administrateur changé");
+}
+function setPinCaissier() {
+  openModal("Code caissier", `
+    <p style="margin:0 0 12px;color:var(--ink2);font-size:13.5px">Ce code donne un accès limité : Caisse, Commandes et Tables uniquement.</p>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="field"><span>Code caissier (4 à 8 chiffres)</span><input id="pc-n1" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+      <div class="field"><span>Confirmer le code</span><input id="pc-n2" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+      <button class="btn primary" onclick="doSetCaissier()">Enregistrer</button>
+    </div>`);
+}
+async function doSetCaissier() {
+  const n1 = $("#pc-n1").value, n2 = $("#pc-n2").value;
+  if (!/^\d{4,8}$/.test(n1)) { toast("Le code doit contenir 4 à 8 chiffres"); return; }
+  if (n1 !== n2) { toast("Les deux codes ne sont pas identiques"); return; }
+  const sec = DB.securite;
+  if (await hashPin(n1, sec.adminSalt) === sec.adminHash) { toast("Le code caissier doit être différent du code administrateur"); return; }
+  sec.caissierSalt = newSalt();
+  sec.caissierHash = await hashPin(n1, sec.caissierSalt);
+  logJ("Code caissier défini ou modifié");
+  save(); closeModal(); render(); toast("Code caissier enregistré");
+}
+function delPinCaissier() {
+  askConfirm("Supprimer le code caissier ? Ce profil ne pourra plus se connecter.", () => {
+    delete DB.securite.caissierSalt; delete DB.securite.caissierHash;
+    logJ("Code caissier supprimé");
+    save(); render(); toast("Code caissier supprimé");
+  }, true);
 }
 function saveParams() {
   const S = DB.settings;
@@ -1117,25 +1333,76 @@ function saveParams() {
   save(); render(); toast("Paramètres enregistrés");
 }
 function backupJSON() {
+  logJ("Sauvegarde simple (non chiffrée) exportée"); save();
   dl("sauvegarde_city_restaurant_" + today() + ".json", "application/json", JSON.stringify(DB, null, 1));
   toast("Sauvegarde téléchargée");
 }
+function backupChiffre() {
+  openModal("Sauvegarde chiffrée", `
+    <p style="margin:0 0 12px;color:var(--ink2);font-size:13.5px">
+      Le fichier sera chiffré en AES-256-GCM. Sans le mot de passe, il est illisible —
+      même en cas de vol du fichier. <b>Notez bien ce mot de passe : il est irrécupérable.</b></p>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="field"><span>Mot de passe (6 caractères minimum)</span><input id="bk-pw" type="password" autocomplete="off"></div>
+      <div class="field"><span>Confirmer le mot de passe</span><input id="bk-pw2" type="password" autocomplete="off"></div>
+      <button class="btn primary" onclick="doBackupChiffre()">Chiffrer et télécharger</button>
+    </div>`);
+}
+async function doBackupChiffre() {
+  const pw = $("#bk-pw").value, pw2 = $("#bk-pw2").value;
+  if (pw.length < 6) { toast("Mot de passe trop court (6 caractères minimum)"); return; }
+  if (pw !== pw2) { toast("Les deux mots de passe ne sont pas identiques"); return; }
+  const salt = newSalt(), iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveAes(pw, salt);
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key,
+    new TextEncoder().encode(JSON.stringify(DB)));
+  logJ("Sauvegarde chiffrée exportée"); save();
+  dl("sauvegarde_chiffree_city_restaurant_" + today() + ".json", "application/json",
+    JSON.stringify({ format: "CR-CHIFFRE-1", salt, iv: b64(iv), data: b64(ct) }));
+  closeModal(); toast("Sauvegarde chiffrée téléchargée");
+}
 function restoreJSON(input) {
   const f = input.files[0]; if (!f) return;
+  input.value = "";
   const r = new FileReader();
   r.onload = () => {
     try {
       const d = JSON.parse(r.result);
+      if (d.format === "CR-CHIFFRE-1" && d.salt && d.iv && d.data) {
+        window._restorePayload = d;
+        openModal("Sauvegarde chiffrée", `
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="field"><span>Mot de passe de la sauvegarde</span><input id="rs-pw" type="password" autocomplete="off"></div>
+            <button class="btn primary" onclick="doRestoreChiffre()">Déchiffrer et restaurer</button>
+          </div>`);
+        return;
+      }
       if (!d.settings || !d.produits || !d.commandes) throw new Error("format");
-      askConfirm("Remplacer toutes les données actuelles par cette sauvegarde ?", () => {
-        DB = d;
-        DB.factures = DB.factures || []; DB.counterF = DB.counterF || 0;
-        DB.settings.nif = DB.settings.nif || ""; DB.settings.tel = DB.settings.tel || "";
-        save(); render(); toast("Sauvegarde restaurée");
-      }, true);
+      askConfirm("Remplacer toutes les données actuelles par cette sauvegarde ?", () => applyRestore(d), true);
     } catch (e) { toast("Fichier de sauvegarde invalide"); }
   };
   r.readAsText(f);
+}
+async function doRestoreChiffre() {
+  const d = window._restorePayload, pw = $("#rs-pw").value;
+  try {
+    const key = await deriveAes(pw, d.salt);
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(d.iv) }, key, b64d(d.data));
+    const obj = JSON.parse(new TextDecoder().decode(pt));
+    if (!obj.settings || !obj.produits) throw new Error("format");
+    closeModal();
+    askConfirm("Remplacer toutes les données actuelles par cette sauvegarde ?", () => applyRestore(obj), true);
+  } catch (e) { toast("Mot de passe incorrect ou fichier corrompu"); }
+}
+function applyRestore(d) {
+  const sec = DB.securite;
+  DB = d;
+  DB.factures = DB.factures || []; DB.counterF = DB.counterF || 0;
+  DB.journal = DB.journal || [];
+  DB.settings.nif = DB.settings.nif || ""; DB.settings.tel = DB.settings.tel || "";
+  if (!DB.securite) DB.securite = sec; // une vieille sauvegarde ne désactive pas la protection
+  logJ("Sauvegarde restaurée");
+  save(); render(); toast("Sauvegarde restaurée");
 }
 function demoDay() {
   askConfirm("Ajouter des commandes fictives (aujourd'hui et jours précédents) pour tester les rapports ?", doDemoDay);
@@ -1167,15 +1434,25 @@ function doDemoDay() {
   save(); render(); toast("Données de démonstration ajoutées");
 }
 function resetAll() {
-  askConfirm("Effacer TOUTES les données (menu, stock, commandes, factures) et revenir à l'état initial ?", () => {
-    DB = seedData(); save();
+  askConfirm("Effacer TOUTES les données (menu, stock, commandes, factures) et revenir à l'état initial ? Les codes d'accès et le journal seront conservés.", () => {
+    const sec = DB.securite, journal = DB.journal;
+    DB = seedData();
+    DB.securite = sec; DB.journal = journal;
+    logJ("Réinitialisation complète des données");
+    save();
     cart = {}; cartTable = ""; catFilter = "all";
     render(); toast("Application réinitialisée");
   }, true);
 }
 
 /* ================= Démarrage ================= */
-render();
+["click", "keydown", "touchstart"].forEach(ev =>
+  document.addEventListener(ev, () => { lastActivity = Date.now(); }, { passive: true }));
+setInterval(() => {
+  if (currentRole && Date.now() - lastActivity > 10 * 60 * 1000)
+    lockNow("Verrouillage automatique après inactivité");
+}, 30000);
+if (DB.securite) showLock("login"); else showLock("setup");
 </script>
 
 </body>
