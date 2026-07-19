@@ -461,6 +461,15 @@ async function deriveAes(pw, saltB64) {
     km, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
 }
 
+/* Phrase secrète (double protection) — équivalent sécurisé de verifierPhrase() :
+   normalisation trim+minuscules, comparaison sur empreinte PBKDF2, jamais de texte en clair. */
+const normPhrase = s => s.trim().toLowerCase();
+async function verifierPhrase(phrase) {
+  const sec = DB.securite;
+  if (!sec || !sec.phraseHash) return true;
+  return await hashPin(normPhrase(phrase), sec.phraseSalt) === sec.phraseHash;
+}
+
 function logJ(action) {
   DB.journal.unshift({ t: new Date().toISOString(), role: currentRole || "—", action });
   if (DB.journal.length > 500) DB.journal.length = 500;
@@ -533,8 +542,49 @@ async function doLogin() {
     return;
   }
   sec.tentatives = 0; sec.blocage = 0;
+  if (role === "admin" && sec.phraseHash) { save(); showPhraseStep(); return; }
   currentRole = role;
   logJ("Connexion réussie (" + (role === "admin" ? "administrateur" : "caissier") + ")");
+  save();
+  unlockApp();
+}
+function showPhraseStep() {
+  const L = document.getElementById("lock");
+  L.innerHTML = `<div class="lock-card">
+    <div class="mark" style="display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700">
+      <span class="dot" style="width:10px;height:10px;border-radius:3px;background:var(--gold);display:inline-block"></span>${esc(DB.settings.nom)}</div>
+    <p style="text-align:center">Code accepté. Entrez maintenant la <b>phrase secrète</b> pour accéder aux données.</p>
+    <input id="lk-phrase" type="password" placeholder="Phrase secrète" autocomplete="off" style="letter-spacing:normal;font-size:15px"
+      onkeydown="if(event.key==='Enter')doPhrase()">
+    <div class="lock-err" id="lk-err"></div>
+    <button class="btn primary" style="width:100%" onclick="doPhrase()">Accéder aux données</button>
+    <button class="btn ghost" style="width:100%;margin-top:8px" onclick="showLock('login')">Retour</button>
+  </div>`;
+  setTimeout(() => { const i = document.getElementById("lk-phrase"); if (i) i.focus(); }, 80);
+}
+async function doPhrase() {
+  const sec = DB.securite, err = document.getElementById("lk-err");
+  const now = Date.now();
+  if (sec.blocage && now < sec.blocage) {
+    err.textContent = `Trop d'échecs. Réessayez dans ${Math.ceil((sec.blocage - now) / 1000)} s.`;
+    return;
+  }
+  const ph = document.getElementById("lk-phrase").value;
+  if (!ph.trim()) return;
+  if (!(await verifierPhrase(ph))) {
+    sec.tentatives = (sec.tentatives || 0) + 1;
+    logJ("Échec de connexion (phrase secrète erronée)");
+    if (sec.tentatives >= 5) {
+      sec.blocage = now + Math.min(30000 * Math.pow(2, sec.tentatives - 5), 600000);
+      err.textContent = "Trop d'échecs — accès bloqué temporairement.";
+    } else err.textContent = `Phrase incorrecte (tentative ${sec.tentatives}/5 avant blocage).`;
+    save();
+    document.getElementById("lk-phrase").value = "";
+    return;
+  }
+  sec.tentatives = 0; sec.blocage = 0;
+  currentRole = "admin";
+  logJ("Connexion réussie (administrateur, double protection)");
   save();
   unlockApp();
 }
@@ -1304,6 +1354,8 @@ function vParams() {
           <button class="btn" onclick="chgPinAdmin()">Changer le code administrateur</button>
           <button class="btn" onclick="setPinCaissier()">${S && DB.securite && DB.securite.caissierHash ? "Changer" : "Créer"} le code caissier</button>
           ${DB.securite && DB.securite.caissierHash ? `<button class="btn danger" onclick="delPinCaissier()">Supprimer le code caissier</button>` : ""}
+          <button class="btn" onclick="setPhrase()">${DB.securite && DB.securite.phraseHash ? "Modifier" : "Activer"} la phrase secrète (double protection)</button>
+          ${DB.securite && DB.securite.phraseHash ? `<button class="btn danger" onclick="delPhrase()">Désactiver la phrase secrète</button>` : ""}
         </div>
         <p style="margin:12px 0 0;color:var(--ink2);font-size:12.5px">
           Le profil <b>Caissier</b> n'accède qu'à la Caisse, aux Commandes et aux Tables —
@@ -1363,6 +1415,44 @@ async function doSetCaissier() {
   sec.caissierHash = await hashPin(n1, sec.caissierSalt);
   logJ("Code caissier défini ou modifié");
   save(); closeModal(); render(); toast("Code caissier enregistré");
+}
+function setPhrase() {
+  const has = !!DB.securite.phraseHash;
+  openModal(has ? "Modifier la phrase secrète" : "Activer la double protection", `
+    <p style="margin:0 0 12px;color:var(--ink2);font-size:13.5px">
+      Une fois activée, l'administrateur devra saisir <b>le code PUIS cette phrase</b> pour accéder aux données.
+      Les majuscules/minuscules et les espaces en début et fin sont ignorés.
+      Elle est stockée sous forme d'empreinte PBKDF2 — <b>irrécupérable en cas d'oubli</b>.</p>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      ${has ? `<div class="field"><span>Phrase actuelle</span><input id="ph-old" type="password" autocomplete="off"></div>` : ""}
+      <div class="field"><span>${has ? "Nouvelle phrase" : "Phrase secrète"} (8 caractères minimum)</span><input id="ph-n1" type="password" autocomplete="off"></div>
+      <div class="field"><span>Confirmer la phrase</span><input id="ph-n2" type="password" autocomplete="off"></div>
+      <button class="btn primary" onclick="doSetPhrase(${has})">Enregistrer</button>
+    </div>`);
+}
+async function doSetPhrase(has) {
+  const sec = DB.securite;
+  if (has && !(await verifierPhrase($("#ph-old").value))) { toast("Phrase actuelle incorrecte"); return; }
+  const n1 = $("#ph-n1").value, n2 = $("#ph-n2").value;
+  if (normPhrase(n1).length < 8) { toast("Phrase trop courte (8 caractères minimum)"); return; }
+  if (n1 !== n2) { toast("Les deux phrases ne sont pas identiques"); return; }
+  sec.phraseSalt = newSalt();
+  sec.phraseHash = await hashPin(normPhrase(n1), sec.phraseSalt);
+  logJ(has ? "Phrase secrète modifiée" : "Double protection activée (phrase secrète)");
+  save(); closeModal(); render(); toast("Phrase secrète enregistrée");
+}
+function delPhrase() {
+  openModal("Désactiver la phrase secrète", `
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="field"><span>Phrase secrète actuelle</span><input id="ph-d" type="password" autocomplete="off"></div>
+      <button class="btn danger" onclick="doDelPhrase()">Désactiver la double protection</button>
+    </div>`);
+}
+async function doDelPhrase() {
+  if (!(await verifierPhrase($("#ph-d").value))) { toast("Phrase incorrecte"); return; }
+  delete DB.securite.phraseSalt; delete DB.securite.phraseHash;
+  logJ("Double protection désactivée (phrase secrète retirée)");
+  save(); closeModal(); render(); toast("Phrase secrète désactivée");
 }
 function delPinCaissier() {
   askConfirm("Supprimer le code caissier ? Ce profil ne pourra plus se connecter.", () => {
