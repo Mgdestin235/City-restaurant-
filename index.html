@@ -4,28 +4,30 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="theme-color" content="#2D5C9E">
+<meta name="theme-color" content="#12151C">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <title>CITY RESTAURANT — Gestion</title>
 <style>
   :root{
-    --ground:#F4F3EE; --surface:#FFFFFF; --surface2:#ECEAE3;
-    --ink:#23262B; --ink2:#6B6E75; --line:#DDDBD2;
-    --accent:#2D5C9E; --accent-ink:#FFFFFF; --accent-soft:#E3EAF5;
-    --gold:#C99A2E;
+    --ground:#F5F3EC; --surface:#FFFFFF; --surface2:#ECE7DA;
+    --ink:#22242C; --ink2:#6C6A63; --line:#DDD6C4;
+    --accent:#1B2A4A; --accent-ink:#FFFFFF; --accent-soft:#E7EAF2;
+    --gold:#B8862E; --gold-soft:#F3E7CC;
     --ok:#2F8A57; --ok-soft:#E1F0E7;
     --warn:#C97A1F; --warn-soft:#F7ECDC;
     --danger:#C0392B; --danger-soft:#F6E3E0;
     --shadow:0 1px 3px rgba(35,38,43,.08);
     --r:10px;
+    --brand-bg:#12151C; --brand-bg2:#1B202B; --brand-line:#2B3140;
+    --brand-ink:#EDE6D3; --brand-ink2:#8C93A3; --brand-gold:#D9A536;
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --ground:#15181D; --surface:#1E232B; --surface2:#262C36;
-      --ink:#E8E6E0; --ink2:#9BA0A8; --line:#333A45;
-      --accent:#7FA8DE; --accent-ink:#12203A; --accent-soft:#25344B;
-      --gold:#D8AE4B;
+      --ground:#14171D; --surface:#1D222B; --surface2:#252B36;
+      --ink:#E9E5D8; --ink2:#9B978C; --line:#33394A;
+      --accent:#8DA3D4; --accent-ink:#10182B; --accent-soft:#233252;
+      --gold:#D9A536; --gold-soft:#3A2F1A;
       --ok:#5CB884; --ok-soft:#1F3A2C;
       --warn:#E09A45; --warn-soft:#3D2F1B;
       --danger:#E07064; --danger-soft:#42231F;
@@ -33,20 +35,20 @@
     }
   }
   :root[data-theme="dark"]{
-    --ground:#15181D; --surface:#1E232B; --surface2:#262C36;
-    --ink:#E8E6E0; --ink2:#9BA0A8; --line:#333A45;
-    --accent:#7FA8DE; --accent-ink:#12203A; --accent-soft:#25344B;
-    --gold:#D8AE4B;
+    --ground:#14171D; --surface:#1D222B; --surface2:#252B36;
+    --ink:#E9E5D8; --ink2:#9B978C; --line:#33394A;
+    --accent:#8DA3D4; --accent-ink:#10182B; --accent-soft:#233252;
+    --gold:#D9A536; --gold-soft:#3A2F1A;
     --ok:#5CB884; --ok-soft:#1F3A2C;
     --warn:#E09A45; --warn-soft:#3D2F1B;
     --danger:#E07064; --danger-soft:#42231F;
     --shadow:0 1px 3px rgba(0,0,0,.4);
   }
   :root[data-theme="light"]{
-    --ground:#F4F3EE; --surface:#FFFFFF; --surface2:#ECEAE3;
-    --ink:#23262B; --ink2:#6B6E75; --line:#DDDBD2;
-    --accent:#2D5C9E; --accent-ink:#FFFFFF; --accent-soft:#E3EAF5;
-    --gold:#C99A2E;
+    --ground:#F5F3EC; --surface:#FFFFFF; --surface2:#ECE7DA;
+    --ink:#22242C; --ink2:#6C6A63; --line:#DDD6C4;
+    --accent:#1B2A4A; --accent-ink:#FFFFFF; --accent-soft:#E7EAF2;
+    --gold:#B8862E; --gold-soft:#F3E7CC;
     --ok:#2F8A57; --ok-soft:#E1F0E7;
     --warn:#C97A1F; --warn-soft:#F7ECDC;
     --danger:#C0392B; --danger-soft:#F6E3E0;
@@ -66,24 +68,28 @@
 
   /* ===== Coque ===== */
   #app{display:flex; height:100vh; overflow:hidden}
+  /* Bandeau latéral : identité de marque fixe (anthracite + or), volontairement
+     indépendante du thème clair/sombre — comme la couverture noir et or du vrai menu. */
   #side{
-    width:216px; flex:0 0 216px; background:var(--surface); border-right:1px solid var(--line);
-    display:flex; flex-direction:column; padding:18px 12px 12px;
+    width:224px; flex:0 0 224px; background:linear-gradient(180deg,var(--brand-bg),var(--brand-bg2));
+    border-right:1px solid var(--brand-line);
+    display:flex; flex-direction:column; padding:20px 12px 12px;
   }
-  .brand{padding:0 10px 16px; border-bottom:1px solid var(--line); margin-bottom:12px}
-  .brand .mark{display:flex; align-items:center; gap:8px; font-weight:700; letter-spacing:.04em}
-  .brand .dot{width:10px; height:10px; border-radius:3px; background:var(--gold); flex:0 0 auto}
-  .brand .sub{font-size:11.5px; color:var(--ink2); margin-top:3px; letter-spacing:.08em; text-transform:uppercase}
+  .brand{padding:0 8px 16px; border-bottom:1px solid var(--brand-line); margin-bottom:14px}
+  .brand .mark{display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.05em; color:var(--brand-ink)}
+  .brand .logo-icon{width:30px; height:30px; border-radius:8px; flex:0 0 auto; box-shadow:0 1px 4px rgba(0,0,0,.35)}
+  .brand .sub{font-size:11px; color:var(--brand-ink2); margin-top:4px; letter-spacing:.08em; text-transform:uppercase}
   nav{display:flex; flex-direction:column; gap:2px; overflow-y:auto}
   nav button{
     display:flex; align-items:center; gap:10px; width:100%; text-align:left;
-    background:none; border:0; border-radius:8px; padding:10px 10px; color:var(--ink2); font-weight:500;
+    background:none; border:0; border-radius:8px; padding:10px 10px; color:var(--brand-ink2); font-weight:500;
   }
-  nav button:hover{background:var(--surface2); color:var(--ink)}
-  nav button.on{background:var(--accent-soft); color:var(--accent); font-weight:600}
+  nav button:hover{background:rgba(217,165,54,.10); color:var(--brand-ink)}
+  nav button.on{background:rgba(217,165,54,.16); color:var(--brand-gold); font-weight:600}
   nav .badge{margin-left:auto; background:var(--warn); color:#fff; font-size:11px; font-weight:700; border-radius:99px; padding:1px 7px}
   nav svg{flex:0 0 18px}
-  #side .foot{margin-top:auto; padding:10px; font-size:11.5px; color:var(--ink2)}
+  #side .foot{margin-top:auto; padding:10px; font-size:11.5px; color:var(--brand-ink2); border-top:1px solid var(--brand-line)}
+  #side .foot b{color:var(--brand-ink)}
 
   #main{flex:1; overflow-y:auto; padding:22px 26px 60px}
   .viewhead{display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:18px}
@@ -246,11 +252,25 @@
   .inv-sign .line{margin-top:44px; border-top:1px solid var(--ink2); padding-top:4px; color:var(--ink2)}
 
   /* ===== Verrouillage ===== */
-  #lock{position:fixed; inset:0; background:var(--ground); z-index:100; display:none; align-items:center; justify-content:center; padding:20px}
-  .lock-card{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:28px 24px; width:100%; max-width:340px; text-align:center; box-shadow:var(--shadow)}
-  .lock-card p{color:var(--ink2); font-size:13.5px; margin:10px 0 4px; text-align:left}
-  .lock-card input{text-align:center; font-size:19px; letter-spacing:.25em; width:100%; margin-top:10px}
-  .lock-err{color:var(--danger); font-size:13px; min-height:18px; margin:8px 0}
+  #lock{
+    position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; padding:20px;
+    background:radial-gradient(120% 140% at 50% 0%, var(--brand-bg2), var(--brand-bg));
+  }
+  .lock-card{background:rgba(255,255,255,.03); border:1px solid var(--brand-line); border-radius:16px; padding:32px 26px;
+    width:100%; max-width:360px; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.45); backdrop-filter:blur(2px)}
+  .lock-card .logo-icon{width:52px; height:52px; border-radius:12px; margin:0 auto 6px; box-shadow:0 2px 10px rgba(0,0,0,.4)}
+  .lock-card .mark{color:var(--brand-ink); font-size:15.5px}
+  .lock-card p{color:var(--brand-ink2); font-size:13.5px; margin:14px 0 4px; text-align:left}
+  .lock-card input{
+    text-align:center; font-size:19px; letter-spacing:.25em; width:100%; margin-top:10px;
+    background:rgba(255,255,255,.06); border:1px solid var(--brand-line); color:var(--brand-ink);
+  }
+  .lock-card input::placeholder{color:var(--brand-ink2)}
+  .lock-card .btn.primary{background:var(--brand-gold); border-color:var(--brand-gold); color:#1B1706}
+  .lock-card .btn.primary:hover{filter:brightness(1.08)}
+  .lock-card .btn.ghost{color:var(--brand-ink2)}
+  .lock-card .btn.ghost:hover{background:rgba(255,255,255,.06); color:var(--brand-ink)}
+  .lock-err{color:#E8887A; font-size:13px; min-height:18px; margin:8px 0}
 
   /* ===== Toast ===== */
   #toast{position:fixed; left:50%; bottom:26px; transform:translate(-50%,20px); background:var(--ink); color:var(--ground); padding:10px 18px; border-radius:99px; font-weight:600; font-size:14px; opacity:0; pointer-events:none; transition:.25s; z-index:60}
@@ -297,7 +317,7 @@
 <div id="app">
   <aside id="side">
     <div class="brand">
-      <div class="mark"><span class="dot"></span><span id="brand-name">CITY RESTAURANT</span></div>
+      <div class="mark"><img class="logo-icon" id="brand-logo" alt=""><span id="brand-name">CITY RESTAURANT</span></div>
       <div class="sub" id="brand-city">N'Djamena · Tchad</div>
     </div>
     <nav id="nav"></nav>
@@ -322,39 +342,148 @@
 const KEY = "city_restaurant_mvp_v1";
 const uid = () => Math.random().toString(36).slice(2, 9);
 
+/* Icônes de catégories — illustrations vectorielles maison (or sur fond anthracite),
+   en attendant que de vraies photos soient ajoutées via "Changer l'image". */
+const ICONS = {
+  cocktail: `<path d="M20 22h56L50 50v24"/><path d="M50 74h16M50 74H34"/><path d="M20 22l30 20 30-20"/>`,
+  cafe: `<path d="M24 38h36v18a18 18 0 01-36 0z"/><path d="M60 42h8a9 9 0 010 18h-8"/><path d="M32 28q0-6 4-8M42 28q0-6 4-8M52 28q0-6 4-8"/>`,
+  soda: `<rect x="32" y="18" width="30" height="58" rx="7"/><path d="M38 18v-4M56 18v-4M32 32h30"/>`,
+  jus: `<path d="M30 24h34l-5 48H35z"/><path d="M56 20l9-9M38 24v48"/>`,
+  viande: `<path d="M24 18v26q0 10-9 10v26M15 18v14M24 18v14M33 18v14"/><path d="M64 18c-9 0-9 12-9 18s0 14 9 14v28"/>`,
+  volaille: `<path d="M48 20c14 0 20 12 16 24-3 9-2 16 4 22-10 4-20-2-22-10-6 10-18 12-24 4-8-10 0-20 8-24-6-8-2-16 6-20a18 18 0 0112 4z"/>`,
+  crustace: `<path d="M20 60q10-30 32-32M28 56q8-20 24-24M52 24q16 0 20 18-10 6-16 24-8-2-10-10-8 2-14-4 4-14 20-28z"/>`,
+  spaghetti: `<path d="M20 30q14-10 28 0t28 0M20 44q14-10 28 0t28 0M20 58q14-10 28 0t28 0"/><circle cx="48" cy="72" r="4" fill="#D9A536" stroke="none"/>`,
+  pizza: `<path d="M48 18L78 74H18z"/><circle cx="48" cy="40" r="3" fill="#D9A536" stroke="none"/><circle cx="40" cy="54" r="3" fill="#D9A536" stroke="none"/><circle cx="58" cy="54" r="3" fill="#D9A536" stroke="none"/>`,
+  taco: `<path d="M14 54a34 20 0 0168 0z"/><path d="M22 54q4-10 26-10t26 10"/>`,
+  sandwich: `<path d="M18 44h60l-8 20H26z"/><path d="M22 44q26-20 52 0"/><path d="M26 64h44"/>`,
+  poisson: `<path d="M16 48q20-22 44-14-4 14 0 28-24 8-44-14z"/><path d="M60 40l14-10-2 18 2 18-14-10"/><circle cx="30" cy="44" r="2.5" fill="#D9A536" stroke="none"/>`,
+  soupe: `<path d="M20 46h56a28 20 0 01-56 0z"/><path d="M28 46q0-8 6-8M40 46q0-10 6-10M52 46q0-8 6-8"/><path d="M14 46h68"/>`,
+  salade: `<path d="M20 50a28 18 0 0156 0z"/><path d="M48 50V26M36 50l-6-20M60 50l6-20"/>`,
+  crepe: `<ellipse cx="48" cy="30" rx="26" ry="8"/><ellipse cx="48" cy="44" rx="26" ry="8"/><ellipse cx="48" cy="58" rx="26" ry="8"/>`,
+  omelette: `<ellipse cx="48" cy="52" rx="30" ry="18"/><circle cx="48" cy="50" r="10" fill="#D9A536" stroke="none"/>`,
+  supplement: `<circle cx="48" cy="48" r="28"/><path d="M48 34v28M34 48h28"/>`,
+};
+function svgIcon(key) {
+  return "data:image/svg+xml," + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="18" fill="#161A22"/><g fill="none" stroke="#D9A536" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${ICONS[key]}</g></svg>`
+  );
+}
+
+/* Logo CITY RESTAURANT — silhouette de gratte-ciels or sur fond anthracite,
+   inspirée de l'identité visuelle du restaurant. */
+const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect width="100" height="100" rx="22" fill="#12151C"/>
+  <rect x="0.75" y="0.75" width="98.5" height="98.5" rx="21.25" fill="none" stroke="#D9A536" stroke-opacity=".35" stroke-width="1.5"/>
+  <g fill="#D9A536">
+    <rect x="14" y="52" width="10" height="30"/>
+    <rect x="26" y="40" width="10" height="42"/>
+    <rect x="38" y="58" width="9" height="24"/>
+    <rect x="49" y="28" width="11" height="54"/>
+    <rect x="62" y="46" width="10" height="36"/>
+    <rect x="74" y="36" width="10" height="46"/>
+    <rect x="86" y="56" width="8" height="26"/>
+  </g>
+  <path d="M54.5 28V16" stroke="#D9A536" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="54.5" cy="13" r="2.6" fill="#EFC65B"/>
+  <rect x="12" y="82" width="76" height="4" rx="2" fill="#D9A536" opacity=".85"/>
+</svg>`;
+const LOGO_URI = "data:image/svg+xml," + encodeURIComponent(LOGO_SVG);
+
 function seedData() {
   const cats = [
-    { id: "c1", nom: "Petit-déjeuner" }, { id: "c2", nom: "Entrées" },
-    { id: "c3", nom: "Plats" }, { id: "c4", nom: "Grillades" },
-    { id: "c5", nom: "Poissons" }, { id: "c6", nom: "Pizzas" },
-    { id: "c7", nom: "Burgers" }, { id: "c8", nom: "Desserts" },
-    { id: "c9", nom: "Boissons" },
+    { id: "c1", nom: "Cocktails sans alcool", img: svgIcon("cocktail") },
+    { id: "c2", nom: "Boissons chaudes", img: svgIcon("cafe") },
+    { id: "c3", nom: "Boissons non alcoolisées", img: svgIcon("soda") },
+    { id: "c4", nom: "Jus de fruits naturels", img: svgIcon("jus") },
+    { id: "c5", nom: "Viandes", img: svgIcon("viande") },
+    { id: "c6", nom: "Volailles", img: svgIcon("volaille") },
+    { id: "c7", nom: "Crustacés", img: svgIcon("crustace") },
+    { id: "c8", nom: "Spaghettis", img: svgIcon("spaghetti") },
+    { id: "c9", nom: "Pizzas", img: svgIcon("pizza") },
+    { id: "c10", nom: "Tacos", img: svgIcon("taco") },
+    { id: "c11", nom: "Sandwichs & Burgers", img: svgIcon("sandwich") },
+    { id: "c12", nom: "Poissons", img: svgIcon("poisson") },
+    { id: "c13", nom: "Soupes", img: svgIcon("soupe") },
+    { id: "c14", nom: "Salades", img: svgIcon("salade") },
+    { id: "c15", nom: "Crêpes", img: svgIcon("crepe") },
+    { id: "c16", nom: "Omelettes", img: svgIcon("omelette") },
+    { id: "c17", nom: "Suppléments", img: svgIcon("supplement") },
   ];
   const produits = [
-    ["Omelette simple", "c1", 2000], ["Omelette complète", "c1", 3000],
-    ["Salade composée", "c2", 2500],
-    ["Riz sauce arachide", "c3", 2500], ["Boule sauce gombo", "c3", 2000],
-    ["Spaghetti sauté", "c3", 2000], ["Frites", "c3", 1000],
-    ["Poulet braisé", "c4", 5000], ["Brochettes de bœuf", "c4", 4500],
-    ["Mouton grillé", "c4", 5000],
-    ["Capitaine grillé", "c5", 7500], ["Capitaine braisé", "c5", 6000],
-    ["Margherita", "c6", 5500],
-    ["Cheeseburger", "c7", 4000],
-    ["Salade de fruits", "c8", 2000], ["Beignets", "c8", 500],
-    ["Eau minérale 1,5 L", "c9", 500], ["Soda", "c9", 1000],
-    ["Jus de bissap", "c9", 750], ["Jus de gingembre", "c9", 750],
-    ["Jus d'orange", "c9", 1500], ["Cocktail de fruits", "c9", 2000],
-    ["Café", "c9", 500], ["Thé", "c9", 500],
+    ["All Vitamines", "c1", 2500], ["La Douceur Daline", "c1", 2500], ["Moursal Sprit", "c1", 2500],
+    ["Le Chari", "c1", 2500], ["Virgin Mojito", "c1", 2500], ["Main du Kanem", "c1", 2500],
+    ["Sunshine", "c1", 2500], ["Assiette de fruits", "c1", 3000],
+
+    ["Café Expresso", "c2", 1500], ["Café Chaud", "c2", 1500], ["Café Froid", "c2", 1500],
+    ["Cappuccino Light", "c2", 2500], ["Thé Vert", "c2", 2500], ["Café au lait", "c2", 2500],
+    ["Gingembre chaud", "c2", 2500],
+
+    ["Coca Cola", "c3", 1500], ["Fanta", "c3", 1500], ["Sprite", "c3", 1500],
+    ["Eau Minérale", "c3", 500], ["Red Bull", "c3", 3000],
+
+    ["Jus Mangue", "c4", 2000], ["Jus Banane", "c4", 2000], ["Jus Avocat", "c4", 2000],
+    ["Jus Pastèque", "c4", 2000], ["Jus Ananas", "c4", 2000], ["Jus Gingembre", "c4", 2500],
+    ["Jus Orange", "c4", 2500], ["Jus Citron", "c4", 2500],
+
+    ["Steak de Filet de Bœuf", "c5", 5000], ["Brochette de Bœuf Marinée", "c5", 5000],
+    ["Wok de Bœuf", "c5", 5000], ["Steak de Filet de Chameau épicé", "c5", 5000],
+    ["Agneau Fondant au Four", "c5", 4000], ["Émincé de Bœuf", "c5", 6000],
+    ["Plat Mixte (Bœuf, Capitaine, Poulet)", "c5", 8000],
+
+    ["Poulet local au Four", "c6", 5000], ["Fricassée de Poulet", "c6", 5000], ["Poulet DG", "c6", 5000],
+    ["Wok de Poulet", "c6", 5000], ["Brochette de Poulet aux Épices locales", "c6", 5000],
+    ["Steak de Filet de Poulet aux Herbes", "c6", 5000], ["Poulet Panné", "c6", 6000],
+    ["Émincé de Blanc de Poulet", "c6", 6000],
+
+    ["Gambas Royale Sauce Crème", "c7", 12000], ["Gambas Sautées aux Légumes", "c7", 12000],
+    ["Crevettes Sautées aux Légumes", "c7", 12000], ["Crevettes Pannées", "c7", 13000],
+
+    ["Spaghetti au Légume", "c8", 4000], ["Spaghetti à la Crème au Fromage", "c8", 5000],
+    ["Spaghetti aux Carreaux de Capitaine", "c8", 7000], ["Spaghetti Bolognaise", "c8", 4000],
+    ["Spaghetti Sauté à la Viande", "c8", 5000], ["Spaghetti Sauté au Poulet", "c8", 5000],
+    ["Spaghetti Sauté au Thon", "c8", 6000], ["Spaghetti Sauté Jambon", "c8", 7000],
+
+    ["Pizza à la Viande", "c9", 5000], ["Pizza au Fromage", "c9", 7000], ["Pizza au Poulet", "c9", 6000],
+    ["Pizza au Jambon", "c9", 7000], ["Pizza au Thon", "c9", 6000], ["Pizza au Légume", "c9", 5000],
+    ["Pizza Margarita", "c9", 4000], ["Pizza au Champignon", "c9", 7000], ["Pizza Mixte", "c9", 8000],
+
+    ["Tacos Poulet", "c10", 5000], ["Tacos Viande Hachée", "c10", 4000], ["Tacos Filet Bœuf", "c10", 5000],
+    ["Tacos Thon", "c10", 5000], ["Tacos Omelette", "c10", 4000], ["Tacos Avocat", "c10", 4000],
+    ["Tacos Filet de Capitaine", "c10", 6000],
+
+    ["Sandwich Omelette", "c11", 2500], ["Sandwich Omelette (Thon, Poulet, Viande)", "c11", 3000],
+    ["Sandwich Omelette (Jambon)", "c11", 4000], ["Sandwich Viande", "c11", 2000],
+    ["Sandwich Poulet", "c11", 2500], ["Sandwich Thon", "c11", 2500], ["Sandwich Jambon", "c11", 3000],
+    ["Hamburger Viande", "c11", 5000],
+
+    ["Filet de Capitaine Frit", "c12", 6000], ["Filet de Capitaine Panné", "c12", 7000],
+    ["Brochette de Capitaine", "c12", 6000], ["Carpe Braisée", "c12", 6000],
+    ["Carreaux de Capitaine Sautés", "c12", 7000],
+
+    ["Soupe Viande", "c13", 5000], ["Soupe Poisson", "c13", 6000], ["Soupe Poulet", "c13", 5000],
+    ["Soupe Légume", "c13", 4000], ["Soupe Légume Écrasé", "c13", 4000],
+
+    ["Salade de Légume", "c14", 3500], ["Salade du Chef", "c14", 5000], ["Assiette d'Avocat", "c14", 4000],
+
+    ["Crêpe Nature", "c15", 2000], ["Crêpe Chocolat", "c15", 2000], ["Crêpe Banane", "c15", 2500],
+    ["Crêpe Ananas", "c15", 2500], ["Crêpe Pomme", "c15", 2500], ["Crêpe Tous Fruits", "c15", 3000],
+
+    ["Omelette Nature", "c16", 3000], ["Omelette Légume", "c16", 3500], ["Omelette Thon", "c16", 4000],
+    ["Omelette Jambon", "c16", 5000], ["Omelette Viande Hachée", "c16", 4000], ["Omelette Panné", "c16", 4000],
+    ["Œuf au Plat", "c16", 4000],
+
+    ["Supplément Curry / Crème / Tomate", "c17", 1000], ["Supplément Fromage", "c17", 1000],
+    ["Supplément Pain", "c17", 500], ["Supplément Chocolat", "c17", 1000],
   ].map(([nom, cat, prix]) => ({ id: uid(), nom, cat, prix, dispo: true }));
   const stock = [
     ["Poulet", "pièce", 20, 5], ["Viande de bœuf", "kg", 15, 4],
-    ["Capitaine", "pièce", 10, 3], ["Riz", "kg", 50, 10],
-    ["Huile", "litre", 20, 5], ["Charbon", "sac", 8, 2],
-    ["Eau minérale", "bouteille", 48, 12], ["Bissap séché", "kg", 6, 2],
+    ["Capitaine", "pièce", 10, 3], ["Crevettes", "kg", 8, 2], ["Riz", "kg", 50, 10],
+    ["Huile", "litre", 20, 5], ["Farine (pizza/crêpes)", "kg", 15, 4], ["Charbon", "sac", 8, 2],
+    ["Eau minérale", "bouteille", 48, 12], ["Fruits frais (jus/cocktails)", "kg", 20, 5],
   ].map(([nom, unite, qte, seuil]) => ({ id: uid(), nom, unite, qte, seuil }));
   return {
-    settings: { nom: "CITY RESTAURANT", ville: "N'Djamena · Tchad", devise: "FCFA", tva: 18, nbTables: 12, nif: "", tel: "" },
-    cats, produits, stock, commandes: [], counter: {}, factures: [], counterF: 0, menuV2: true,
+    settings: { nom: "CITY RESTAURANT", ville: "Moursal, face Clinique Providence · N'Djamena", devise: "FCFA", tva: 18, nbTables: 12, nif: "", tel: "+235 68 40 80 70" },
+    cats, produits, stock, commandes: [], counter: {}, factures: [], counterF: 0, menuV2: true, menuV3: true,
     journal: [], securite: null,
   };
 }
@@ -367,8 +496,8 @@ DB.counterF = DB.counterF || 0;
 DB.settings.nif = DB.settings.nif || "";
 DB.settings.tel = DB.settings.tel || "";
 DB.journal = DB.journal || [];
-/* Migration vers la carte officielle (v2) : remplace l'ancien menu de démonstration
-   mais conserve les catégories et plats ajoutés à la main, les commandes, factures et le stock. */
+/* Migration v1 → v2 : remplace le menu de démonstration initial par la carte « officielle »
+   générique, en conservant les catégories et plats ajoutés à la main. */
 if (!DB.menuV2) {
   const V1_CATS = ["Grillades", "Plats", "Boissons", "Desserts"];
   const V1_PRODS = ["Poulet braisé", "Brochettes de bœuf", "Capitaine braisé", "Mouton grillé",
@@ -377,18 +506,48 @@ if (!DB.menuV2) {
   const oldCats = DB.cats || [], oldProds = DB.produits || [];
   const nomCatDe = {};
   oldCats.forEach(c => { nomCatDe[c.id] = c.nom; });
+  const V2_CATS = ["Petit-déjeuner", "Entrées", "Plats", "Grillades", "Poissons", "Pizzas", "Burgers", "Desserts", "Boissons"];
+  const V2_PRODS = ["Omelette simple", "Omelette complète", "Salade composée", "Riz sauce arachide",
+    "Boule sauce gombo", "Spaghetti sauté", "Frites", "Poulet braisé", "Brochettes de bœuf", "Mouton grillé",
+    "Capitaine grillé", "Capitaine braisé", "Margherita", "Cheeseburger", "Salade de fruits", "Beignets",
+    "Eau minérale 1,5 L", "Soda", "Jus de bissap", "Jus de gingembre", "Jus d'orange", "Cocktail de fruits", "Café", "Thé"];
   const fresh = seedData();
   const freshCatNoms = fresh.cats.map(c => c.nom);
   const freshProdNoms = fresh.produits.map(p => p.nom);
-  const customCats = oldCats.filter(c => !V1_CATS.includes(c.nom) && !freshCatNoms.includes(c.nom));
-  const customProds = oldProds.filter(p => !V1_PRODS.includes(p.nom) && !freshProdNoms.includes(p.nom));
+  const customCats = oldCats.filter(c => !V1_CATS.includes(c.nom) && !V2_CATS.includes(c.nom) && !freshCatNoms.includes(c.nom));
+  const customProds = oldProds.filter(p => !V1_PRODS.includes(p.nom) && !V2_PRODS.includes(p.nom) && !freshProdNoms.includes(p.nom));
   DB.cats = fresh.cats.concat(customCats);
   customProds.forEach(p => {
     const m = DB.cats.find(c => c.nom === nomCatDe[p.cat]);
-    p.cat = m ? m.id : fresh.cats[2].id; // à défaut : "Plats"
+    p.cat = m ? m.id : fresh.cats[0].id;
   });
   DB.produits = fresh.produits.concat(customProds);
   DB.menuV2 = true;
+  DB.menuV3 = true; // le menu réel remplace déjà la carte générique, pas besoin de rejouer la migration v3
+}
+/* Migration v2 → v3 : remplace la carte générique par le vrai menu CITY RESTAURANT
+   (17 catégories, ~109 plats), en conservant les catégories/plats personnalisés (avec leurs images). */
+if (!DB.menuV3) {
+  const V2_CATS = ["Petit-déjeuner", "Entrées", "Plats", "Grillades", "Poissons", "Pizzas", "Burgers", "Desserts", "Boissons"];
+  const V2_PRODS = ["Omelette simple", "Omelette complète", "Salade composée", "Riz sauce arachide",
+    "Boule sauce gombo", "Spaghetti sauté", "Frites", "Poulet braisé", "Brochettes de bœuf", "Mouton grillé",
+    "Capitaine grillé", "Capitaine braisé", "Margherita", "Cheeseburger", "Salade de fruits", "Beignets",
+    "Eau minérale 1,5 L", "Soda", "Jus de bissap", "Jus de gingembre", "Jus d'orange", "Cocktail de fruits", "Café", "Thé"];
+  const oldCats = DB.cats || [], oldProds = DB.produits || [];
+  const nomCatDe = {};
+  oldCats.forEach(c => { nomCatDe[c.id] = c.nom; });
+  const fresh = seedData();
+  const freshCatNoms = fresh.cats.map(c => c.nom);
+  const freshProdNoms = fresh.produits.map(p => p.nom);
+  const customCats = oldCats.filter(c => !V2_CATS.includes(c.nom) && !freshCatNoms.includes(c.nom));
+  const customProds = oldProds.filter(p => !V2_PRODS.includes(p.nom) && !freshProdNoms.includes(p.nom));
+  DB.cats = fresh.cats.concat(customCats);
+  customProds.forEach(p => {
+    const m = DB.cats.find(c => c.nom === nomCatDe[p.cat]);
+    p.cat = m ? m.id : fresh.cats[0].id;
+  });
+  DB.produits = fresh.produits.concat(customProds);
+  DB.menuV3 = true;
 }
 const save = () => localStorage.setItem(KEY, JSON.stringify(DB));
 save();
@@ -483,8 +642,8 @@ function showLock(mode) {
   const L = document.getElementById("lock");
   document.getElementById("app").style.display = "none";
   L.style.display = "flex";
-  const brand = `<div class="mark" style="display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700">
-    <span class="dot" style="width:10px;height:10px;border-radius:3px;background:var(--gold);display:inline-block"></span>${esc(DB.settings.nom)}</div>`;
+  const brand = `<div class="mark" style="display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;letter-spacing:.06em">
+    <img class="logo-icon" src="${LOGO_URI}" alt="">${esc(DB.settings.nom)}</div>`;
   if (mode === "setup") {
     L.innerHTML = `<div class="lock-card">${brand}
       <p>Première utilisation : définissez le <b>code secret administrateur</b> (4 à 8 chiffres).
@@ -551,8 +710,8 @@ async function doLogin() {
 function showPhraseStep() {
   const L = document.getElementById("lock");
   L.innerHTML = `<div class="lock-card">
-    <div class="mark" style="display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700">
-      <span class="dot" style="width:10px;height:10px;border-radius:3px;background:var(--gold);display:inline-block"></span>${esc(DB.settings.nom)}</div>
+    <div class="mark" style="display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;letter-spacing:.06em">
+      <img class="logo-icon" src="${LOGO_URI}" alt="">${esc(DB.settings.nom)}</div>
     <p style="text-align:center">Code accepté. Entrez maintenant la <b>phrase secrète</b> pour accéder aux données.</p>
     <input id="lk-phrase" type="password" placeholder="Phrase secrète" autocomplete="off" style="letter-spacing:normal;font-size:15px"
       onkeydown="if(event.key==='Enter')doPhrase()">
@@ -635,6 +794,7 @@ function render() {
   if (!currentRole) return;
   $("#brand-name").textContent = DB.settings.nom;
   $("#brand-city").textContent = DB.settings.ville;
+  $("#brand-logo").src = LOGO_URI;
   $("#side-foot").innerHTML = `Profil : <b>${currentRole === "admin" ? "Administrateur" : "Caissier"}</b><br>Verrouillage auto après 10 min`;
   renderNav();
   ({ dash: vDash, caisse: vCaisse, commandes: vCommandes, tables: vTables,
