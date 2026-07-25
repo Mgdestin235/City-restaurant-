@@ -45,4 +45,4 @@ Sur téléphone/tablette Android : menu ⋮ → **« Ajouter à l'écran d'accue
 
 ## Licence
 
-Projet privé — tous droits réservés CITY RESTAURANT.
+Projet privé — tous droits réservés CITY RESTAURANT et au developpeur de ce logiciel
