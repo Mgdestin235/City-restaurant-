@@ -1,7 +1,21 @@
-const { app, BrowserWindow } = require('electron');
+const { app, BrowserWindow, Menu, dialog } = require('electron');
 const path = require('path');
+const { autoUpdater } = require('electron-updater');
 
 let mainWindow;
+
+// Une seule instance de l'application à la fois
+const gotTheLock = app.requestSingleInstanceLock();
+if (!gotTheLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+    }
+  });
+}
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -9,26 +23,52 @@ function createWindow() {
     height: 900,
     minWidth: 900,
     minHeight: 600,
-    icon: path.join(__dirname, 'icon.png'),
+    autoHideMenuBar: true,
+    icon: path.join(__dirname, 'icon-512.png'),
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      preload: path.join(__dirname, 'preload.js')
+      sandbox: true
     }
   });
 
-  // Charger le fichier index.html
+  Menu.setApplicationMenu(null);
   mainWindow.loadFile('index.html');
-
-  // Ouvrir les outils de développement (à commenter en production)
-  // mainWindow.webContents.openDevTools();
 
   mainWindow.on('closed', function () {
     mainWindow = null;
   });
 }
 
-app.on('ready', createWindow);
+/* Mise à jour automatique — vérifie les Releases GitHub du dépôt au démarrage,
+   télécharge en silence, propose l'installation au prochain redémarrage. */
+function setupAutoUpdate() {
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+
+  autoUpdater.on('update-downloaded', (info) => {
+    dialog.showMessageBox(mainWindow, {
+      type: 'info',
+      title: 'Mise à jour disponible',
+      message: `Une nouvelle version (${info.version}) a été téléchargée.`,
+      detail: "Elle sera installée au prochain démarrage. Redémarrer maintenant ?",
+      buttons: ['Redémarrer maintenant', 'Plus tard'],
+      defaultId: 0,
+      cancelId: 1
+    }).then(({ response }) => {
+      if (response === 0) autoUpdater.quitAndInstall();
+    });
+  });
+
+  autoUpdater.on('error', () => { /* pas de connexion internet ou dépôt injoignable : silencieux */ });
+
+  autoUpdater.checkForUpdates().catch(() => {});
+}
+
+app.on('ready', () => {
+  createWindow();
+  setupAutoUpdate();
+});
 
 app.on('window-all-closed', function () {
   if (process.platform !== 'darwin') {

@@ -1,0 +1,20 @@
+{
+  "name": "city-restaurant-server",
+  "version": "1.0.0",
+  "description": "API et serveur temps réel du logiciel de gestion CITY RESTAURANT",
+  "private": true,
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "migrate": "node src/db/migrate.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.12.0",
+    "socket.io": "^4.7.5"
+  }
+}
