@@ -91,6 +91,18 @@ CREATE TABLE IF NOT EXISTS journal (
   horodatage   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Paramètres du restaurant : une seule ligne, partagée par tous les appareils.
+CREATE TABLE IF NOT EXISTS parametres (
+  id      INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  nom     TEXT NOT NULL DEFAULT 'CITY RESTAURANT',
+  ville   TEXT NOT NULL DEFAULT '',
+  devise  TEXT NOT NULL DEFAULT 'FCFA',
+  tva     NUMERIC(5,2) NOT NULL DEFAULT 18,
+  nif     TEXT NOT NULL DEFAULT '',
+  tel     TEXT NOT NULL DEFAULT ''
+);
+INSERT INTO parametres (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
+
 CREATE INDEX IF NOT EXISTS idx_commandes_statut ON commandes(statut);
 CREATE INDEX IF NOT EXISTS idx_commandes_date ON commandes(creee_le);
 CREATE INDEX IF NOT EXISTS idx_journal_date ON journal(horodatage);

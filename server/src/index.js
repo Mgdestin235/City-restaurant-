@@ -13,6 +13,8 @@ const stockRoutes = require('./routes/stock');
 const utilisateursRoutes = require('./routes/utilisateurs');
 const rapportsRoutes = require('./routes/rapports');
 const journalRoutes = require('./routes/journal');
+const parametresRoutes = require('./routes/parametres');
+const facturesRoutes = require('./routes/factures');
 
 const app = express();
 app.use(cors({ origin: process.env.CORS_ORIGIN || '*' }));
@@ -52,6 +54,8 @@ app.use('/api/stock', stockRoutes);
 app.use('/api/utilisateurs', utilisateursRoutes);
 app.use('/api/rapports', rapportsRoutes);
 app.use('/api/journal', journalRoutes);
+app.use('/api/parametres', parametresRoutes);
+app.use('/api/factures', facturesRoutes);
 
 app.use((req, res) => res.status(404).json({ erreur: 'Route introuvable' }));
 // eslint-disable-next-line no-unused-vars

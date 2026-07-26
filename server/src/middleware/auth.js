@@ -5,7 +5,10 @@ const MODULES = ['dashboard', 'restaurant', 'categories', 'tables', 'stock', 'ra
 
 // Accès par défaut de chaque rôle — l'administrateur peut ensuite affiner via `permissions`.
 const DEFAUTS_ROLE = {
-  admin:     { dashboard: true, restaurant: true, categories: true, tables: true, stock: true, rapports: true, parametres: true, utilisateurs: true, securite: true },
+  // L'administrateur a accès à tout, y compris les actions métier (prise de commande, paiement,
+  // cuisine, facturation) — pas seulement les écrans de gestion — pour pouvoir tout superviser.
+  admin:     { dashboard: true, restaurant: true, categories: true, tables: true, stock: true, rapports: true, parametres: true, utilisateurs: true, securite: true,
+               commandes: true, paiement: true, facturation: true, cuisine: true },
   caissier:  { dashboard: false, restaurant: false, categories: false, tables: true, stock: false, rapports: false, parametres: false, utilisateurs: false, securite: false, paiement: true, facturation: true },
   serveur:   { dashboard: false, restaurant: false, categories: false, tables: true, stock: false, rapports: false, parametres: false, utilisateurs: false, securite: false, commandes: true },
   cuisinier: { dashboard: false, restaurant: false, categories: false, tables: false, stock: false, rapports: false, parametres: false, utilisateurs: false, securite: false, cuisine: true },

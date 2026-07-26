@@ -1,7 +1,7 @@
 {
   "name": "city-restaurant",
   "productName": "CITY RESTAURANT",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Logiciel de gestion du restaurant CITY RESTAURANT",
   "author": "Mgdestin235",
   "license": "UNLICENSED",
@@ -16,6 +16,8 @@
     "files": [
       "main.js",
       "index.html",
+      "app-connecte.html",
+      "socket.io.min.js",
       "icon-512.png",
       "icon-192.png",
       "manifest.webmanifest",

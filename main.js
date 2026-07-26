@@ -33,7 +33,7 @@ function createWindow() {
   });
 
   Menu.setApplicationMenu(null);
-  mainWindow.loadFile('index.html');
+  mainWindow.loadFile('app-connecte.html');
 
   mainWindow.on('closed', function () {
     mainWindow = null;
