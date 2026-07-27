@@ -414,23 +414,24 @@ const LOGO_URI = "data:image/svg+xml," + encodeURIComponent(LOGO_SVG);
 
 function seedData() {
   const cats = [
-    { id: "c1", nom: "Cocktails sans alcool", img: svgIcon("cocktail") },
-    { id: "c2", nom: "Boissons chaudes", img: svgIcon("cafe") },
-    { id: "c3", nom: "Boissons non alcoolisées", img: svgIcon("soda") },
-    { id: "c4", nom: "Jus de fruits naturels", img: svgIcon("jus") },
-    { id: "c5", nom: "Viandes", img: svgIcon("viande") },
-    { id: "c6", nom: "Volailles", img: svgIcon("volaille") },
-    { id: "c7", nom: "Crustacés", img: svgIcon("crustace") },
-    { id: "c8", nom: "Spaghettis", img: svgIcon("spaghetti") },
-    { id: "c9", nom: "Pizzas", img: svgIcon("pizza") },
-    { id: "c10", nom: "Tacos", img: svgIcon("taco") },
-    { id: "c11", nom: "Sandwichs & Burgers", img: svgIcon("sandwich") },
-    { id: "c12", nom: "Poissons", img: svgIcon("poisson") },
-    { id: "c13", nom: "Soupes", img: svgIcon("soupe") },
-    { id: "c14", nom: "Salades", img: svgIcon("salade") },
-    { id: "c15", nom: "Crêpes", img: svgIcon("crepe") },
-    { id: "c16", nom: "Omelettes", img: svgIcon("omelette") },
-    { id: "c17", nom: "Suppléments", img: svgIcon("supplement") },
+    { id: "c1", nom: "Cocktails sans alcool", img: svgIcon("cocktail"), groupe: "resto" },
+    { id: "c2", nom: "Boissons chaudes", img: svgIcon("cafe"), groupe: "resto" },
+    { id: "c3", nom: "Boissons non alcoolisées", img: svgIcon("soda"), groupe: "resto" },
+    { id: "c4", nom: "Jus naturels", img: svgIcon("jus"), groupe: "jus" },
+    { id: "c18", nom: "Jus industrialisés", img: svgIcon("soda"), groupe: "jus" },
+    { id: "c5", nom: "Viandes", img: svgIcon("viande"), groupe: "resto" },
+    { id: "c6", nom: "Volailles", img: svgIcon("volaille"), groupe: "resto" },
+    { id: "c7", nom: "Crustacés", img: svgIcon("crustace"), groupe: "resto" },
+    { id: "c8", nom: "Spaghettis", img: svgIcon("spaghetti"), groupe: "resto" },
+    { id: "c9", nom: "Pizzas", img: svgIcon("pizza"), groupe: "resto" },
+    { id: "c10", nom: "Tacos", img: svgIcon("taco"), groupe: "resto" },
+    { id: "c11", nom: "Sandwichs & Burgers", img: svgIcon("sandwich"), groupe: "resto" },
+    { id: "c12", nom: "Poissons", img: svgIcon("poisson"), groupe: "resto" },
+    { id: "c13", nom: "Soupes", img: svgIcon("soupe"), groupe: "resto" },
+    { id: "c14", nom: "Salades", img: svgIcon("salade"), groupe: "resto" },
+    { id: "c15", nom: "Crêpes", img: svgIcon("crepe"), groupe: "resto" },
+    { id: "c16", nom: "Omelettes", img: svgIcon("omelette"), groupe: "resto" },
+    { id: "c17", nom: "Suppléments", img: svgIcon("supplement"), groupe: "resto" },
   ];
   const produits = [
     ["All Vitamines", "c1", 2500], ["La Douceur Daline", "c1", 2500], ["Moursal Sprit", "c1", 2500],
@@ -588,6 +589,19 @@ if (!DB.tablesV2) {
   DB.tables = anciennes;
   DB.tablesV2 = true;
 }
+/* Migration vers la séparation Restaurant / Jus : "Jus de fruits naturels" devient "Jus naturels",
+   une catégorie "Jus industrialisés" est ajoutée, et chaque catégorie reçoit un groupe
+   ("resto" ou "jus") pour piloter les nouvelles entrées de menu Restaurant/Jus de la caissière. */
+if (!DB.jusV1) {
+  (DB.cats || []).forEach(c => {
+    if (c.nom === "Jus de fruits naturels") c.nom = "Jus naturels";
+    if (!c.groupe) c.groupe = (c.nom === "Jus naturels") ? "jus" : "resto";
+  });
+  if (!DB.cats.find(c => c.nom === "Jus industrialisés")) {
+    DB.cats.push({ id: uid(), nom: "Jus industrialisés", img: svgIcon("soda"), groupe: "jus" });
+  }
+  DB.jusV1 = true;
+}
 const save = () => localStorage.setItem(KEY, JSON.stringify(DB));
 save();
 
@@ -673,7 +687,7 @@ function logJ(action) {
   if (DB.journal.length > 500) DB.journal.length = 500;
 }
 
-const CAISSIER_VIEWS = ["commandes", "tables"];
+const CAISSIER_VIEWS = ["tables", "commande-resto", "commande-jus"];
 const canSee = id => currentRole === "admin" || CAISSIER_VIEWS.includes(id);
 
 function showLock(mode) {
@@ -804,6 +818,8 @@ const VIEWS = [
   ["dash", "Tableau de bord", '<path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/>'],
   ["commandes", "Commandes", '<path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h4"/>'],
   ["tables", "Tables", '<path d="M3 8h18M6 8v10M18 8v10M9 8V5h6v3"/>'],
+  ["commande-resto", "Restaurant", '<path d="M4 5h16M4 12h16M4 19h10"/>'],
+  ["commande-jus", "Jus", '<path d="M30 24h34l-5 48H35z" transform="translate(-4 -12) scale(0.5)"/><path d="M8 5h8M12 5v14"/>'],
   ["restaurant", "Restaurant", '<path d="M4 5h16M4 12h16M4 19h10"/>'],
   ["categories", "Catégories", '<path d="M4 6h7v7H4zM13 6h7v7h-7zM4 17h7v2H4zM13 17h7v2h-7z"/>'],
   ["stock", "Stock", '<path d="M12 3l9 5v8l-9 5-9-5V8zM12 3v18M3 8l9 5 9-5"/>'],
@@ -811,14 +827,17 @@ const VIEWS = [
   ["rapports", "Rapport", '<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>'],
   ["parametres", "Paramètre", '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>'],
 ];
+// Entrées visibles uniquement pour le caissier — l'admin utilise "Commandes" et "Restaurant" (gestion) à la place.
+const CAISSIER_ONLY = ["commande-resto", "commande-jus"];
 let view = "dash";
 
 function renderNav() {
   const nb = DB.commandes.filter(enCours).length;
-  $("#nav").innerHTML = VIEWS.filter(([id]) => canSee(id)).map(([id, nom, icon]) => `
+  $("#nav").innerHTML = VIEWS.filter(([id]) => canSee(id) && !(currentRole === "admin" && CAISSIER_ONLY.includes(id)))
+    .map(([id, nom, icon]) => `
     <button class="${view === id ? "on" : ""}" onclick="go('${id}')">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>
-      ${nom}${id === "commandes" && nb ? `<span class="badge num">${nb}</span>` : ""}
+      ${nom}${(id === "commandes" || id === "commande-resto" || id === "commande-jus") && nb ? `<span class="badge num">${nb}</span>` : ""}
     </button>`).join("") + `
     <button onclick="lockNow()" style="color:var(--danger)">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
@@ -826,6 +845,7 @@ function renderNav() {
 }
 function go(v) {
   if (!canSee(v)) { toast("Accès réservé à l'administrateur"); return; }
+  if (v !== view) catFilter = "all";
   view = v; render();
 }
 
@@ -836,7 +856,7 @@ function render() {
   $("#brand-logo").src = LOGO_URI;
   $("#side-foot").innerHTML = `Profil : <b>${currentRole === "admin" ? "Administrateur" : "Caissier"}</b><br>Verrouillage auto après 10 min`;
   renderNav();
-  ({ dash: vDash, commandes: vCommandes, tables: vTables,
+  ({ dash: vDash, commandes: vCommandes, "commande-resto": vCommandes, "commande-jus": vCommandes, tables: vTables,
      restaurant: vRestaurant, categories: vCategories, stock: vStock, factures: vFactures, rapports: vRapports, parametres: vParams }[view])();
   $("#main").scrollTop = 0;
 }
@@ -1049,20 +1069,24 @@ function printReceipt(id) {
   window.print();
 }
 
-/* ================= Commandes ================= */
+/* ================= Commandes (Restaurant / Jus pour la caissière, Commandes pour l'admin) ================= */
 let afficherNouvelleCommande = false;
+const TITRE_COMMANDE = { commandes: "Commandes", "commande-resto": "Restaurant", "commande-jus": "Jus" };
+function groupeDeVue() { return view === "commande-resto" ? "resto" : view === "commande-jus" ? "jus" : null; }
 function vCommandes() {
+  const titre = TITRE_COMMANDE[view] || "Commandes";
+  const forceBuilder = view === "commande-resto" || view === "commande-jus";
   const cols = [["attente", "En attente"], ["prepa", "En préparation"], ["prete", "Prêtes"], ["servie", "Terminées (aujourd'hui)"]];
   const of = st => DB.commandes.filter(c => c.statut === st && (st !== "servie" || duJour(c)));
   const NEXT = { attente: ["prepa", "Commencer"], prepa: ["prete", "Prête"], prete: ["servie", "Servie / livrée"] };
 
-  const ouvrirBuilder = afficherNouvelleCommande || cartTable || Object.keys(cart).length > 0;
+  const ouvrirBuilder = forceBuilder || afficherNouvelleCommande || cartTable || Object.keys(cart).length > 0;
 
-  $("#main").innerHTML = head("Commandes", !ouvrirBuilder
+  $("#main").innerHTML = head(titre, forceBuilder ? "" : (!ouvrirBuilder
       ? `<button class="btn primary" onclick="afficherNouvelleCommande=true;render()">+ Nouvelle commande</button>`
-      : `<button class="btn ghost" onclick="afficherNouvelleCommande=false;cart={};cartTable='';render()">Annuler la commande</button>`) +
+      : `<button class="btn ghost" onclick="afficherNouvelleCommande=false;cart={};cartTable='';render()">Annuler la commande</button>`)) +
     (ouvrirBuilder ? builderCommandeHTML() : "") + `
-    <div class="label" style="margin:${ouvrirBuilder ? "18px" : "0"} 0 10px">Suivi des commandes</div>
+    <div class="label" style="margin:${ouvrirBuilder ? "18px" : "0"} 0 10px">Suivi du restaurant</div>
     <div class="kanban">
       ${cols.map(([st, titre]) => {
         const list = of(st);
@@ -1086,7 +1110,10 @@ function vCommandes() {
     </div>`;
 }
 function builderCommandeHTML() {
-  const prods = DB.produits.filter(p => catFilter === "all" || p.cat === catFilter);
+  const groupe = groupeDeVue();
+  const catsAffichees = groupe ? DB.cats.filter(c => c.groupe === groupe) : DB.cats;
+  const idsAffiches = new Set(catsAffichees.map(c => c.id));
+  const prods = DB.produits.filter(p => (catFilter === "all" ? idsAffiches.has(p.cat) : p.cat === catFilter));
   const items = Object.entries(cart).map(([pid, qte]) => {
     const p = DB.produits.find(x => x.id === pid);
     return p ? { ...p, qte } : null;
@@ -1100,7 +1127,7 @@ function builderCommandeHTML() {
         <div class="label" style="margin-bottom:8px">Type</div>
         <div class="cats">
           <button class="sansimg ${catFilter === "all" ? "on" : ""}" onclick="catFilter='all';render()">Tout</button>
-          ${DB.cats.map(c => `<button class="${c.img ? "" : "sansimg "}${catFilter === c.id ? "on" : ""}" onclick="catFilter='${c.id}';render()">${c.img ? `<img src="${c.img}" alt="">` : ""}${esc(c.nom)}</button>`).join("")}
+          ${catsAffichees.map(c => `<button class="${c.img ? "" : "sansimg "}${catFilter === c.id ? "on" : ""}" onclick="catFilter='${c.id}';render()">${c.img ? `<img src="${c.img}" alt="">` : ""}${esc(c.nom)}</button>`).join("")}
         </div>
         <div class="prods">
           ${prods.map(p => `<button class="prod ${p.dispo ? "" : "off"}" onclick="addCart('${p.id}')">
@@ -1200,14 +1227,22 @@ function vTables() {
   $("#main").innerHTML = head(ZONES[zoneChoisie], `
       <button class="btn ghost sm" onclick="zoneChoisie=null;render()">← Toutes les zones</button>
       ${currentRole === "admin" ? `<button class="btn sm" onclick="ajouterTableZone('${zoneChoisie}')">+ Table</button>` : ""}
-    `) + `
+    `) +
+    (zoneChoisie === "vip" ? `<p style="margin:0 0 14px;color:var(--ink2);font-size:13.5px">Tarif : <b>${fmt(PRIX_VIP_HEURE)} / heure</b>. Une alerte prévient la caissière dès que le temps réservé est écoulé.</p>` : "") + `
     <div class="tables">
       ${dans.map(t => `
         <button class="tbl ${t.occ ? "occ" : "libre"}" onclick="clickTable('${t.id}')">
           <div class="n">${esc(t.nom)}</div>
-          <div class="s">${t.occ ? `${t.cmd.num} · ${fmt(t.cmd.total)}` : "Libre"}</div>
+          <div class="s">${t.reservation ? infoReservationVIP(t.reservation) : (t.occ ? `${t.cmd.num} · ${fmt(t.cmd.total)}` : "Libre")}</div>
         </button>`).join("") || `<div class="empty">Aucune table dans cette zone.</div>`}
     </div>`;
+}
+const PRIX_VIP_HEURE = 10000;
+function infoReservationVIP(r) {
+  const restant = new Date(r.finPrevue).getTime() - Date.now();
+  if (restant <= 0) return `⏰ Temps écoulé (${r.heures} h)`;
+  const m = Math.ceil(restant / 60000);
+  return `Réservée · ${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} restantes`;
 }
 function ajouterTableZone(zone) {
   openModal("Nouvelle table — " + ZONES[zone], `
@@ -1222,15 +1257,94 @@ function saveTableZone(zone) {
   DB.tables.push({ id: uid(), nom, zone });
   save(); closeModal(); toast("Table ajoutée"); render();
 }
+function demarrerCommandeTable(id) {
+  const t = tablesEtat().find(x => x.id === id);
+  if (!t) return;
+  cartType = "surplace"; cartTable = t.nom; catFilter = "all"; cart = {};
+  view = currentRole === "admin" ? "commandes" : "commande-resto";
+  render(); toast(`Nouvelle commande — ${t.nom}, direction le menu`);
+}
 function clickTable(id) {
   const t = tablesEtat().find(x => x.id === id);
   if (!t) return;
-  if (t.occ) { view = "commandes"; render(); toast(`${t.nom} → commande ${t.cmd.num}`); }
-  else {
-    cartType = "surplace"; cartTable = t.nom; catFilter = "all"; cart = {};
-    view = "commandes"; render(); toast(`Nouvelle commande — ${t.nom}`);
+  const vueCommande = currentRole === "admin" ? "commandes" : "commande-resto";
+
+  if (t.zone === "vip" && t.reservation) {
+    const ecoule = new Date(t.reservation.finPrevue).getTime() <= Date.now();
+    openModal(t.nom, `
+      <p style="margin:0 0 14px">${ecoule
+        ? `⏰ <b>Temps écoulé</b> — réservation de ${t.reservation.heures} h terminée.`
+        : `Réservée encore ${infoReservationVIP(t.reservation).replace("Réservée · ", "")}.`}</p>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn primary" onclick="closeModal();demarrerCommandeTable('${id}')">Prendre une commande dans la salle</button>
+        <button class="btn" onclick="prolongerReservationVIP('${id}')">Prolonger d'une heure (${fmt(PRIX_VIP_HEURE)})</button>
+        <button class="btn danger" onclick="libererSalleVIP('${id}')">Libérer la salle</button>
+      </div>`);
+    return;
   }
+  if (t.zone === "vip" && !t.occ) {
+    openModal("Réserver — " + t.nom, `
+      <p style="margin:0 0 14px;color:var(--ink2);font-size:13.5px">Tarif : <b>${fmt(PRIX_VIP_HEURE)} / heure</b>. Une commande de location est ajoutée automatiquement, et une alerte préviendra la caissière quand le temps sera écoulé.</p>
+      <div class="field"><span>Durée (heures)</span><input id="vip-heures" type="number" min="1" max="12" value="1"></div>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button class="btn primary" style="flex:1" onclick="reserverSalleVIP('${id}')">Réserver</button>
+        <button class="btn" style="flex:1" onclick="closeModal();demarrerCommandeTable('${id}')">Sans réservation</button>
+      </div>`);
+    return;
+  }
+
+  if (t.occ) { view = vueCommande; render(); toast(`${t.nom} → commande ${t.cmd.num}`); }
+  else demarrerCommandeTable(id);
 }
+function reserverSalleVIP(id) {
+  const heures = Math.max(1, Math.min(12, +$("#vip-heures").value || 1));
+  const t = DB.tables.find(x => x.id === id);
+  const debut = new Date();
+  const fin = new Date(debut.getTime() + heures * 3600000);
+  t.reservation = { debut: debut.toISOString(), finPrevue: fin.toISOString(), heures, alerte: false };
+  const prix = heures * PRIX_VIP_HEURE;
+  const c = {
+    id: uid(), num: nextNum(), date: debut.toISOString(), type: "surplace", table: t.nom,
+    items: [{ pid: null, nom: `Location Salle VIP (${heures} h)`, prix, qte: 1 }],
+    total: prix, statut: "attente", paye: false, paiement: null,
+  };
+  DB.commandes.unshift(c);
+  logJ(`Réservation ${t.nom} pour ${heures} h (${fmt(prix)})`);
+  save(); closeModal(); toast(`${t.nom} réservée pour ${heures} h`); render();
+}
+function prolongerReservationVIP(id) {
+  const t = DB.tables.find(x => x.id === id);
+  const base = t.reservation && new Date(t.reservation.finPrevue).getTime() > Date.now() ? new Date(t.reservation.finPrevue) : new Date();
+  const fin = new Date(base.getTime() + 3600000);
+  t.reservation = { debut: t.reservation.debut, finPrevue: fin.toISOString(), heures: (t.reservation.heures || 0) + 1, alerte: false };
+  const prix = PRIX_VIP_HEURE;
+  DB.commandes.unshift({
+    id: uid(), num: nextNum(), date: new Date().toISOString(), type: "surplace", table: t.nom,
+    items: [{ pid: null, nom: "Location Salle VIP (prolongation 1 h)", prix, qte: 1 }],
+    total: prix, statut: "attente", paye: false, paiement: null,
+  });
+  logJ(`Prolongation ${t.nom} d'1 h (${fmt(prix)})`);
+  save(); closeModal(); toast(`${t.nom} prolongée d'1 h`); render();
+}
+function libererSalleVIP(id) {
+  const t = DB.tables.find(x => x.id === id);
+  askConfirm(`Libérer ${t.nom} ? La réservation sera retirée (les commandes déjà passées restent).`, () => {
+    delete t.reservation; save(); closeModal(); toast(`${t.nom} libérée`); render();
+  }, true);
+}
+function verifierReservationsVIP() {
+  let alerte = false;
+  DB.tables.forEach(t => {
+    if (t.zone === "vip" && t.reservation && !t.reservation.alerte && new Date(t.reservation.finPrevue).getTime() <= Date.now()) {
+      t.reservation.alerte = true;
+      logJ(`Alerte : temps écoulé pour ${t.nom}`);
+      toast(`⏰ ${t.nom} — le temps réservé est écoulé !`);
+      alerte = true;
+    }
+  });
+  if (alerte) { save(); if (view === "tables") render(); }
+}
+setInterval(verifierReservationsVIP, 20000);
 
 /* ================= Menu ================= */
 function vRestaurant() {
@@ -1357,14 +1471,19 @@ function addCat() {
   openModal("Nouvelle catégorie", `
     <div style="display:flex;flex-direction:column;gap:12px">
       <div class="field"><span>Nom de la catégorie</span><input id="c-nom" placeholder="Ex. : Menus du jour"></div>
+      <div class="field"><span>Apparaît dans</span><select id="c-groupe">
+        <option value="resto">Restaurant</option>
+        <option value="jus">Jus</option>
+      </select></div>
       <button class="btn primary" onclick="saveCat()">Ajouter la catégorie</button>
     </div>`);
   const i = document.getElementById("c-nom"); if (i) i.focus();
 }
 function saveCat() {
   const nom = $("#c-nom").value.trim();
+  const groupe = $("#c-groupe").value;
   if (!nom) { toast("Renseignez le nom de la catégorie"); return; }
-  DB.cats.push({ id: uid(), nom }); save(); closeModal(); render();
+  DB.cats.push({ id: uid(), nom, groupe }); save(); closeModal(); render();
   toast("Catégorie « " + nom + " » ajoutée");
 }
 function delCat(id) {
