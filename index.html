@@ -10,98 +10,133 @@
 <title>CITY RESTAURANT — Gestion</title>
 <style>
   :root{
-    --ground:#F5F3EC; --surface:#FFFFFF; --surface2:#ECE7DA;
-    --ink:#22242C; --ink2:#6C6A63; --line:#DDD6C4;
-    --accent:#1B2A4A; --accent-ink:#FFFFFF; --accent-soft:#E7EAF2;
-    --gold:#B8862E; --gold-soft:#F3E7CC;
-    --ok:#2F8A57; --ok-soft:#E1F0E7;
-    --warn:#C97A1F; --warn-soft:#F7ECDC;
-    --danger:#C0392B; --danger-soft:#F6E3E0;
-    --shadow:0 1px 3px rgba(35,38,43,.08);
-    --r:10px;
-    --brand-bg:#12151C; --brand-bg2:#1B202B; --brand-line:#2B3140;
-    --brand-ink:#EDE6D3; --brand-ink2:#8C93A3; --brand-gold:#D9A536;
+    /* Identité CITY RESTAURANT — direction "SaaS premium sombre". Pile Inter/SF Pro avec repli
+       système : aucune connexion réseau n'est disponible pour héberger la vraie police en local
+       (CSP hors-ligne stricte), donc on reprend la police système géométrique la plus proche. */
+    --font: -apple-system,"SF Pro Display","SF Pro Text","Segoe UI Variable","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+    --ground:#050505; --surface:#171717; --surface2:#202020;
+    --ink:#FFFFFF; --ink2:#A0A0A0; --line:rgba(255,255,255,.08);
+    --accent:#3B82F6; --accent-ink:#FFFFFF; --accent-soft:rgba(59,130,246,.16);
+    --gold:#F59E0B; --gold-soft:rgba(245,158,11,.16);
+    --ok:#22C55E; --ok-soft:rgba(34,197,94,.16);
+    --warn:#EAB308; --warn-soft:rgba(234,179,8,.16);
+    --danger:#EF4444; --danger-soft:rgba(239,68,68,.16);
+    --purple:#A855F7; --purple-soft:rgba(168,85,247,.16);
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.25);
+    --r:22px; --r-sm:14px;
+    --brand-bg:#0A0A0A; --brand-bg2:#050505; --brand-line:rgba(255,255,255,.07);
+    --brand-ink:#FFFFFF; --brand-ink2:#8A8A8A; --brand-gold:#F59E0B;
   }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --ground:#14171D; --surface:#1D222B; --surface2:#252B36;
-      --ink:#E9E5D8; --ink2:#9B978C; --line:#33394A;
-      --accent:#8DA3D4; --accent-ink:#10182B; --accent-soft:#233252;
-      --gold:#D9A536; --gold-soft:#3A2F1A;
-      --ok:#5CB884; --ok-soft:#1F3A2C;
-      --warn:#E09A45; --warn-soft:#3D2F1B;
-      --danger:#E07064; --danger-soft:#42231F;
-      --shadow:0 1px 3px rgba(0,0,0,.4);
-    }
-  }
-  :root[data-theme="dark"]{
-    --ground:#14171D; --surface:#1D222B; --surface2:#252B36;
-    --ink:#E9E5D8; --ink2:#9B978C; --line:#33394A;
-    --accent:#8DA3D4; --accent-ink:#10182B; --accent-soft:#233252;
-    --gold:#D9A536; --gold-soft:#3A2F1A;
-    --ok:#5CB884; --ok-soft:#1F3A2C;
-    --warn:#E09A45; --warn-soft:#3D2F1B;
-    --danger:#E07064; --danger-soft:#42231F;
-    --shadow:0 1px 3px rgba(0,0,0,.4);
-  }
+  /* Ancienne identité claire Navy/Orange — conservée comme thème alternatif (non activé par
+     défaut ; l'application est désormais sombre par défaut, sur toutes les plateformes). */
   :root[data-theme="light"]{
-    --ground:#F5F3EC; --surface:#FFFFFF; --surface2:#ECE7DA;
-    --ink:#22242C; --ink2:#6C6A63; --line:#DDD6C4;
-    --accent:#1B2A4A; --accent-ink:#FFFFFF; --accent-soft:#E7EAF2;
-    --gold:#B8862E; --gold-soft:#F3E7CC;
-    --ok:#2F8A57; --ok-soft:#E1F0E7;
-    --warn:#C97A1F; --warn-soft:#F7ECDC;
-    --danger:#C0392B; --danger-soft:#F6E3E0;
-    --shadow:0 1px 3px rgba(35,38,43,.08);
+    --ground:#F8FAFC; --surface:#FFFFFF; --surface2:#F1F5F9;
+    --ink:#1E293B; --ink2:#64748B; --line:#E2E8F0;
+    --accent:#14213D; --accent-ink:#FFFFFF; --accent-soft:#E9ECF3;
+    --gold:#F59E0B; --gold-soft:#FEF3E2;
+    --ok:#16A34A; --ok-soft:#E7F7ED;
+    --warn:#F59E0B; --warn-soft:#FEF3E2;
+    --danger:#DC2626; --danger-soft:#FCEAEA;
+    --purple:#7C3AED; --purple-soft:#F1E9FE;
+    --shadow:0 1px 2px rgba(20,33,61,.06), 0 1px 3px rgba(20,33,61,.04);
+    --r:12px; --r-sm:9px;
+    --brand-bg:#14213D; --brand-bg2:#1B2C51; --brand-line:#2A3B61;
+    --brand-ink:#FFFFFF; --brand-ink2:#9AA9C7; --brand-gold:#F59E0B;
   }
   *{box-sizing:border-box}
   html,body{height:100%}
   body{
     margin:0; background:var(--ground); color:var(--ink);
-    font:15px/1.45 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font:400 14px/1.5 var(--font);
     -webkit-font-smoothing:antialiased;
   }
-  button{font:inherit; color:inherit; cursor:pointer}
-  input,select{font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:9px 11px}
-  input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
+  h1,h2,h3{font-family:var(--font)}
+  button{font:inherit; color:inherit; cursor:pointer; font-family:var(--font)}
+  input,select{font:inherit; font-family:var(--font); color:var(--ink); background:var(--surface2); border:1px solid var(--line); border-radius:var(--r-sm); padding:10px 13px; transition:border-color .12s,box-shadow .12s}
+  input:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+  button:focus-visible{outline:2px solid var(--gold); outline-offset:1px}
   .num{font-variant-numeric:tabular-nums}
 
   /* ===== Coque ===== */
   #app{display:flex; height:100vh; overflow:hidden}
-  /* Bandeau latéral : identité de marque fixe (anthracite + or), volontairement
-     indépendante du thème clair/sombre — comme la couverture noir et or du vrai menu. */
+  #content{flex:1; min-width:0; display:flex; flex-direction:column; overflow:hidden}
+  #side-toggle{display:none; position:fixed; top:12px; left:12px; z-index:40; width:38px; height:38px; align-items:center; justify-content:center; border:1px solid var(--line); background:var(--surface); border-radius:9px; box-shadow:var(--shadow); color:var(--ink)}
+  #side-scrim{display:none; position:fixed; inset:0; background:rgba(15,23,42,.45); z-index:29}
+  /* Bandeau latéral : identité de marque fixe noir premium (#0A0A0A), volontairement
+     indépendante du thème clair/sombre. */
   #side{
-    width:224px; flex:0 0 224px; background:linear-gradient(180deg,var(--brand-bg),var(--brand-bg2));
+    width:252px; flex:0 0 252px; background:linear-gradient(180deg,var(--brand-bg),var(--brand-bg2));
     border-right:1px solid var(--brand-line);
-    display:flex; flex-direction:column; padding:20px 12px 12px;
+    display:flex; flex-direction:column; padding:22px 14px 14px;
+    transition:width .15s;
   }
-  .brand{padding:0 8px 16px; border-bottom:1px solid var(--brand-line); margin-bottom:14px}
-  .brand .mark{display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.05em; color:var(--brand-ink)}
-  .brand .logo-icon{width:30px; height:30px; border-radius:8px; flex:0 0 auto; box-shadow:0 1px 4px rgba(0,0,0,.35)}
-  .brand .sub{font-size:11px; color:var(--brand-ink2); margin-top:4px; letter-spacing:.08em; text-transform:uppercase}
+  .brand{padding:0 8px 18px; border-bottom:1px solid var(--brand-line); margin-bottom:16px}
+  .brand .mark{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.01em; color:var(--brand-ink); font-size:16px; font-family:var(--font)}
+  .brand .logo-icon{width:34px; height:34px; border-radius:9px; flex:0 0 auto; box-shadow:0 1px 4px rgba(0,0,0,.35)}
+  .brand .sub{font-size:10.5px; color:var(--brand-ink2); margin-top:6px; letter-spacing:.07em; text-transform:uppercase; line-height:1.4}
   nav{display:flex; flex-direction:column; gap:2px; overflow-y:auto}
   nav button{
-    display:flex; align-items:center; gap:10px; width:100%; text-align:left;
-    background:none; border:0; border-radius:8px; padding:10px 10px; color:var(--brand-ink2); font-weight:500;
+    position:relative; display:flex; align-items:center; gap:11px; width:100%; text-align:left;
+    background:none; border:0; border-radius:9px; padding:10px 12px; color:var(--brand-ink2); font-weight:500; font-size:13.5px;
+    transition:background .12s,color .12s;
   }
-  nav button:hover{background:rgba(217,165,54,.10); color:var(--brand-ink)}
-  nav button.on{background:rgba(217,165,54,.16); color:var(--brand-gold); font-weight:600}
+  nav button .ic{display:flex; color:var(--brand-ink2); transition:color .12s}
+  nav button:hover{background:rgba(255,255,255,.06); color:var(--brand-ink)}
+  nav button:hover .ic{color:var(--brand-gold)}
+  nav button.on{background:rgba(255,255,255,.09); color:#fff; font-weight:700}
+  nav button.on .ic{color:var(--brand-gold)}
+  nav button.on::before{content:"";position:absolute; left:-14px; top:8px; bottom:8px; width:3px; border-radius:0 4px 4px 0; background:var(--brand-gold)}
   nav .badge{margin-left:auto; background:var(--warn); color:#fff; font-size:11px; font-weight:700; border-radius:99px; padding:1px 7px}
   nav svg{flex:0 0 18px}
   #side .foot{margin-top:auto; padding:10px; font-size:11.5px; color:var(--brand-ink2); border-top:1px solid var(--brand-line)}
   #side .foot b{color:var(--brand-ink)}
 
-  #main{flex:1; overflow-y:auto; padding:22px 26px 60px}
-  .viewhead{display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:18px}
+  #main{flex:1; overflow-y:auto; padding:20px 26px 60px}
+  .viewhead{display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:16px}
   .viewhead h1{font-size:21px; margin:0; letter-spacing:-.01em}
   .viewhead .when{color:var(--ink2); font-size:13px}
+
+  /* ===== Header ===== */
+  #topbar{flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 26px; background:var(--surface); border-bottom:1px solid var(--line)}
+  #topbar-title{font-size:22px; font-weight:800; margin:0; letter-spacing:-.01em; font-family:var(--font); color:var(--ink)}
+  .tb-date{font-size:12.5px; color:var(--ink2); text-transform:capitalize}
+  .tb-right{display:flex; align-items:center; gap:10px}
+  .tb-search{display:flex; align-items:center; gap:8px; background:var(--surface2); border:1px solid var(--line); border-radius:10px; padding:8px 12px; color:var(--ink2); width:240px; transition:width .15s,border-color .15s}
+  .tb-search:focus-within{border-color:var(--accent); width:280px}
+  .tb-search svg{flex:0 0 auto}
+  .tb-search input{flex:1; border:0; background:none; padding:0; font-size:13.5px; min-width:0}
+  .tb-search input:focus{box-shadow:none}
+  .tb-search kbd{font-size:10.5px; color:var(--ink2); background:var(--surface); border:1px solid var(--line); border-radius:5px; padding:1px 5px; font-family:var(--font)}
+  .tb-icon-btn{position:relative; width:38px; height:38px; display:flex; align-items:center; justify-content:center; border:1px solid var(--line); background:var(--surface); border-radius:10px; color:var(--ink2); flex:0 0 auto}
+  .tb-icon-btn:hover{background:var(--surface2); color:var(--ink)}
+  .tb-badge{position:absolute; top:-4px; right:-4px; background:var(--danger); color:#fff; font-size:10px; font-weight:700; border-radius:99px; min-width:16px; height:16px; display:flex; align-items:center; justify-content:center; padding:0 3px; border:2px solid var(--surface)}
+  .tb-profile-wrap{position:relative}
+  .tb-profile-btn{display:flex; align-items:center; gap:9px; border:1px solid var(--line); background:var(--surface); border-radius:10px; padding:5px 10px 5px 5px; color:var(--ink)}
+  .tb-profile-btn:hover{background:var(--surface2)}
+  .tb-avatar{width:28px; height:28px; border-radius:8px; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12.5px; flex:0 0 auto}
+  .tb-who{display:flex; flex-direction:column; align-items:flex-start; line-height:1.25}
+  .tb-who b{font-size:13px; font-weight:700}
+  .tb-who span{font-size:11px; color:var(--ink2)}
+  .tb-panel{position:absolute; top:calc(100% + 8px); right:0; background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:0 10px 30px rgba(20,33,61,.14); min-width:230px; z-index:35; overflow:hidden; animation:panelIn .12s ease-out}
+  @keyframes panelIn{from{opacity:0; transform:translateY(-4px)}to{opacity:1; transform:translateY(0)}}
+  .tb-panel .pn-head{padding:12px 14px; font-size:12px; font-weight:700; color:var(--ink2); text-transform:uppercase; letter-spacing:.06em; border-bottom:1px solid var(--line)}
+  .tb-panel button{display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:10px 14px; border:0; background:none; color:var(--ink); font-size:13.5px; font-weight:500}
+  .tb-panel button:hover{background:var(--surface2)}
+  .tb-panel button.danger{color:var(--danger)}
+  .tb-panel .pn-item{padding:11px 14px; border-bottom:1px solid var(--line); font-size:12.5px}
+  .tb-panel .pn-item:last-child{border-bottom:0}
+  .tb-panel .pn-item b{display:block; font-size:13px; margin-bottom:2px}
+  .tb-panel .pn-empty{padding:20px 14px; text-align:center; color:var(--ink2); font-size:13px}
   .viewhead .spacer{flex:1}
 
   /* ===== Composants ===== */
-  .btn{border:1px solid var(--line); background:var(--surface); border-radius:8px; padding:9px 14px; font-weight:600}
+  .btn{border:1px solid var(--line); background:var(--surface); border-radius:var(--r-sm); padding:10px 16px; font-weight:600; font-size:13.5px; transition:filter .12s,background .12s,transform .06s}
   .btn:hover{background:var(--surface2)}
+  .btn:active{transform:translateY(1px)}
   .btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
-  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.primary:hover{filter:brightness(1.15)}
+  .btn.cta{background:var(--gold); border-color:var(--gold); color:#1B1300; font-weight:700; text-transform:uppercase; letter-spacing:.02em; padding:12px 14px; font-size:13px}
+  .btn.cta:hover{filter:brightness(1.06)}
   .btn.ok{background:var(--ok); border-color:var(--ok); color:#fff}
   .btn.danger{background:none; border-color:var(--danger); color:var(--danger)}
   .btn.danger:hover{background:var(--danger-soft)}
@@ -110,7 +145,10 @@
   .btn.sm{padding:5px 10px; font-size:13px}
   .btn:disabled{opacity:.45; cursor:not-allowed}
 
-  .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow)}
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); animation:cardIn .16s ease-out}
+  @keyframes cardIn{from{opacity:0; transform:translateY(3px)}to{opacity:1; transform:translateY(0)}}
+  .tk-total.pulse{animation:tkPulse .26s ease-out}
+  @keyframes tkPulse{0%{transform:scale(1.05)}100%{transform:scale(1)}}
   .pad{padding:16px}
   .label{font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--ink2)}
 
@@ -129,10 +167,20 @@
   tr:last-child td{border-bottom:0}
   .tr-num{text-align:right}
 
-  .grid-tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:16px}
-  .tile{padding:14px 16px}
-  .tile .v{font-size:24px; font-weight:700; letter-spacing:-.01em; margin-top:4px}
-  .tile .s{font-size:12.5px; color:var(--ink2); margin-top:2px}
+  .grid-tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin-bottom:16px}
+  .tile{padding:16px 18px}
+  .tile .v{font-size:25px; font-weight:800; letter-spacing:-.01em; margin-top:8px; font-family:var(--font)}
+  .tile .s{font-size:12.5px; color:var(--ink2); margin-top:3px}
+  .tile.kpi{position:relative}
+  .kpi-ic{position:absolute; top:16px; right:16px; width:40px; height:40px; border-radius:var(--r-sm); background:var(--gold-soft); color:var(--gold); display:flex; align-items:center; justify-content:center}
+  .kpi-ic.green{background:var(--ok-soft); color:var(--ok)}
+  .kpi-ic.yellow{background:var(--warn-soft); color:var(--warn)}
+  .kpi-ic.blue{background:var(--accent-soft); color:var(--accent)}
+  .kpi-ic.purple{background:var(--purple-soft); color:var(--purple)}
+  .tile.kpi-big .v{font-size:30px; margin-top:12px}
+  .tile.kpi-big .label{font-size:13px; color:var(--ink2); text-transform:none; letter-spacing:0; font-weight:600}
+  .dash-greet{font-size:26px; font-weight:800; margin:0 0 4px; letter-spacing:-.01em}
+  .dash-sub{color:var(--ink2); font-size:14px; margin:0 0 18px}
 
   .cols2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
   @media (max-width:900px){.cols2{grid-template-columns:1fr}}
@@ -140,7 +188,7 @@
   .rank{display:flex; flex-direction:column; gap:9px}
   .rank .row{display:grid; grid-template-columns:1fr auto; gap:4px 10px; align-items:center}
   .rank .bar{grid-column:1/-1; height:5px; border-radius:99px; background:var(--surface2); overflow:hidden}
-  .rank .bar i{display:block; height:100%; background:var(--accent); border-radius:99px}
+  .rank .bar i{display:block; height:100%; background:var(--gold); border-radius:99px}
 
   .legend{display:flex; flex-direction:column; gap:6px; font-size:13px}
   .legend .row{display:flex; align-items:center; gap:8px}
@@ -148,13 +196,18 @@
   .legend .row span:nth-child(2){flex:1; color:var(--ink2)}
 
   .empty{color:var(--ink2); font-size:13.5px; padding:14px 0; text-align:center}
+  .empty-state{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:var(--ink2); padding:30px 16px; text-align:center}
+  .empty-state svg{opacity:.5}
+  .empty-state p{margin:0; font-size:13.5px; line-height:1.5}
+  .empty-state .btn{margin-top:4px}
 
   /* ===== Caisse ===== */
   .pos{display:grid; grid-template-columns:1fr 330px; gap:16px; align-items:start}
   @media (max-width:980px){.pos{grid-template-columns:1fr}}
   .cats{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px}
-  .cats button{border:1px solid var(--line); background:var(--surface); border-radius:99px; padding:6px 14px 6px 8px; font-weight:600; font-size:13.5px; color:var(--ink2); display:inline-flex; align-items:center; gap:7px}
-  .cats button.on{background:var(--ink); border-color:var(--ink); color:var(--ground)}
+  .cats button{border:1px solid var(--line); background:var(--surface); border-radius:99px; padding:6px 14px 6px 8px; font-weight:600; font-size:13.5px; color:var(--ink2); display:inline-flex; align-items:center; gap:7px; transition:background .12s,border-color .12s,color .12s}
+  .cats button:hover{border-color:var(--gold)}
+  .cats button.on{background:var(--gold); border-color:var(--gold); color:#1B1300; font-weight:700}
   .cats button img{width:24px; height:24px; border-radius:50%; object-fit:cover}
   .cats button.sansimg{padding-left:14px}
   .cat-thumb{width:42px; height:42px; border-radius:8px; object-fit:cover; border:1px solid var(--line); flex:0 0 auto}
@@ -163,17 +216,19 @@
   .prod{
     border:1px solid var(--line); background:var(--surface); border-radius:var(--r);
     padding:12px; text-align:left; min-height:76px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;
-    box-shadow:var(--shadow);
+    box-shadow:var(--shadow); transition:border-color .12s,transform .08s,box-shadow .12s;
   }
-  .prod:hover{border-color:var(--accent)}
-  .prod:active{transform:scale(.98)}
-  .prod .n{font-weight:600; line-height:1.25}
-  .prod .p{color:var(--accent); font-weight:700; font-size:13.5px}
+  .prod:hover{border-color:var(--gold); box-shadow:0 2px 8px rgba(20,33,61,.1)}
+  .prod:active{transform:scale(.97)}
+  .prod .n{font-weight:500; line-height:1.25}
+  .prod .p{color:var(--gold); font-weight:700; font-size:13.5px}
   .prod.off{opacity:.4; pointer-events:none}
+  @keyframes prodAdded{0%{box-shadow:0 0 0 0 rgba(245,158,11,.45)}100%{box-shadow:0 0 0 8px rgba(245,158,11,0)}}
+  .prod.added{animation:prodAdded .4s ease-out}
 
   .ticket{position:sticky; top:0}
   .ticket .head{display:flex; align-items:center; justify-content:space-between; padding:13px 16px; border-bottom:1px solid var(--line)}
-  .ticket .head b{font-size:15px}
+  .ticket .head b{font-size:15px; font-family:var(--font)}
   .tk-type{display:flex; gap:6px; padding:12px 16px 0}
   .tk-type button{flex:1; border:1px solid var(--line); background:none; border-radius:8px; padding:7px 4px; font-size:12.5px; font-weight:600; color:var(--ink2)}
   .tk-type button.on{border-color:var(--accent); background:var(--accent-soft); color:var(--accent)}
@@ -182,8 +237,13 @@
   .tk-item{display:grid; grid-template-columns:1fr auto; gap:2px 10px; align-items:center; font-size:14px}
   .tk-item .qty{display:flex; align-items:center; gap:7px; color:var(--ink2); font-size:13px}
   .tk-item .qty button{width:24px; height:24px; border-radius:6px; border:1px solid var(--line); background:var(--surface); font-weight:700; line-height:1; padding:0}
-  .tk-total{display:flex; justify-content:space-between; align-items:baseline; padding:13px 16px; border-top:1px dashed var(--line); font-weight:700}
-  .tk-total .v{font-size:19px}
+  .tk-calc{padding:10px 16px 0; border-top:1px dashed var(--line); display:flex; flex-direction:column; gap:6px}
+  .tk-calc .row{display:flex; justify-content:space-between; align-items:center; font-size:13.5px; color:var(--ink2)}
+  .tk-remise{display:flex; align-items:center; gap:6px}
+  .tk-remise input{width:80px; padding:5px 7px; text-align:right; font-size:13px}
+  .tk-remise b{color:var(--ink2); font-size:12px; font-weight:600}
+  .tk-total{display:flex; justify-content:space-between; align-items:baseline; padding:10px 16px 13px; font-weight:700}
+  .tk-total .v{font-size:20px; color:var(--gold); font-weight:800}
   .tk-actions{display:flex; flex-direction:column; gap:8px; padding:0 16px 16px}
 
   /* ===== Commandes ===== */
@@ -207,6 +267,8 @@
   .tbl.libre .s{color:var(--ok)}
   .tbl.occ{border-color:var(--warn); background:var(--warn-soft)}
   .tbl.occ .s{color:var(--warn); font-weight:600}
+  .tbl.apayer{border-color:var(--danger); background:var(--danger-soft)}
+  .tbl.apayer .s{color:var(--danger); font-weight:700}
   .tbl:hover{border-color:var(--accent)}
 
   /* ===== Formulaires en ligne ===== */
@@ -228,7 +290,7 @@
   /* ===== Modale ===== */
   #modal-bg{position:fixed; inset:0; background:rgba(10,12,16,.5); display:none; align-items:center; justify-content:center; padding:18px; z-index:50}
   #modal-bg.open{display:flex}
-  #modal{background:var(--surface); border-radius:14px; width:100%; max-width:430px; max-height:90vh; overflow-y:auto; box-shadow:0 12px 40px rgba(0,0,0,.3)}
+  #modal{background:var(--surface); border-radius:var(--r); width:100%; max-width:430px; max-height:90vh; overflow-y:auto; box-shadow:0 12px 40px rgba(0,0,0,.5)}
   #modal .mhead{display:flex; justify-content:space-between; align-items:center; padding:16px 18px 0}
   #modal .mhead b{font-size:16px}
   #modal .mbody{padding:14px 18px 18px}
@@ -280,19 +342,40 @@
   /* ===== Toast ===== */
   #toast{position:fixed; left:50%; bottom:26px; transform:translate(-50%,20px); background:var(--ink); color:var(--ground); padding:10px 18px; border-radius:99px; font-weight:600; font-size:14px; opacity:0; pointer-events:none; transition:.25s; z-index:60}
   #toast.show{opacity:1; transform:translate(-50%,0)}
-  @media (prefers-reduced-motion:reduce){ *{transition:none !important} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
 
-  /* ===== Mobile ===== */
-  @media (max-width:760px){
-    #app{flex-direction:column}
-    #side{width:100%; flex:0 0 auto; flex-direction:row; align-items:center; padding:10px; border-right:0; border-bottom:1px solid var(--line); overflow-x:auto}
-    .brand{padding:0 10px; border:0; margin:0}
+  /* ===== Tablette : sidebar réduite (icônes seules) ===== */
+  @media (max-width:1080px) and (min-width:761px){
+    #side{width:78px; flex:0 0 78px; padding:18px 8px}
+    .brand{padding:0 4px 16px}
+    .brand .mark span:last-child{display:none}
     .brand .sub{display:none}
-    nav{flex-direction:row}
-    nav button{white-space:nowrap; padding:8px 10px}
-    nav svg{display:none}
+    nav button{justify-content:center; padding:12px 6px}
+    nav button > :not(.ic){display:none}
+    nav button .badge{position:absolute; top:2px; right:2px}
+    nav button.on::before{left:-8px}
     #side .foot{display:none}
-    #main{padding:16px 14px 80px}
+    .tb-search{width:170px}
+    .tb-who{display:none}
+  }
+
+  /* ===== Petit écran : sidebar transformée en menu (tiroir) ===== */
+  @media (max-width:760px){
+    #side-toggle{display:flex}
+    #side{position:fixed; inset:0 auto 0 0; z-index:32; transform:translateX(-100%); transition:transform .18s ease-out; box-shadow:0 0 0 rgba(0,0,0,0)}
+    #side.open{transform:translateX(0); box-shadow:8px 0 30px rgba(0,0,0,.25)}
+    #topbar{padding:14px 16px 14px 58px; flex-wrap:wrap; row-gap:10px}
+    #topbar-title{font-size:18px}
+    .tb-search{width:100%; order:3}
+    .tb-who{display:none}
+    #main{padding:16px 14px 90px}
+    .pos{grid-template-columns:1fr}
+    .grid-tiles{grid-template-columns:repeat(2,1fr)}
+    .prods{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+    .prod{min-height:64px; padding:10px}
+    .btn{min-height:38px}
+    .tk-item .qty button{width:30px; height:30px}
+    .stock-qty button{width:32px; height:32px}
   }
 
   @page{ margin:4mm }
@@ -320,6 +403,9 @@
 <body>
 
 <div id="app">
+  <button id="side-toggle" aria-label="Ouvrir le menu" onclick="toggleSideMobile()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
   <aside id="side">
     <div class="brand">
       <div class="mark"><img class="logo-icon" id="brand-logo" alt=""><span id="brand-name">CITY RESTAURANT</span></div>
@@ -328,7 +414,40 @@
     <nav id="nav"></nav>
     <div class="foot" id="side-foot"></div>
   </aside>
-  <main id="main"></main>
+  <div id="side-scrim" onclick="toggleSideMobile(false)"></div>
+  <div id="content">
+    <header id="topbar">
+      <div class="tb-title">
+        <h1 id="topbar-title">Tableau de bord</h1>
+        <span id="topbar-date" class="tb-date"></span>
+      </div>
+      <div class="tb-right">
+        <div class="tb-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-3.6-3.6"/></svg>
+          <input id="tb-search-input" type="search" placeholder="Rechercher un produit…" autocomplete="off"
+            oninput="tbSearchDraft=this.value" onkeydown="if(event.key==='Enter')onTopbarSearchEnter(this.value)">
+          <kbd>Ctrl K</kbd>
+        </div>
+        <button class="tb-icon-btn" id="tb-notif-btn" onclick="toggleNotifMenu(event)" aria-label="Notifications">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span class="tb-badge" id="tb-notif-count" style="display:none"></span>
+        </button>
+        <div id="tb-notif-panel" class="tb-panel" style="display:none"></div>
+        <div class="tb-profile-wrap">
+          <button class="tb-profile-btn" id="tb-profile-btn" onclick="toggleProfileMenu(event)">
+            <span class="tb-avatar" id="tb-avatar"></span>
+            <span class="tb-who">
+              <b id="tb-who-name"></b>
+              <span id="tb-who-role"></span>
+            </span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div id="tb-profile-panel" class="tb-panel" style="display:none"></div>
+        </div>
+      </div>
+    </header>
+    <main id="main"></main>
+  </div>
 </div>
 
 <div id="modal-bg" role="dialog" aria-modal="true">
@@ -385,6 +504,7 @@ const ICONS = {
   crepe: `<ellipse cx="48" cy="30" rx="26" ry="8"/><ellipse cx="48" cy="44" rx="26" ry="8"/><ellipse cx="48" cy="58" rx="26" ry="8"/>`,
   omelette: `<ellipse cx="48" cy="52" rx="30" ry="18"/><circle cx="48" cy="50" r="10" fill="#D9A536" stroke="none"/>`,
   supplement: `<circle cx="48" cy="48" r="28"/><path d="M48 34v28M34 48h28"/>`,
+  glace: `<path d="M34 42a14 14 0 0128 0c8 2 8 12-2 12H36c-10 0-10-10-2-12z"/><path d="M40 54l8 26 8-26"/>`,
 };
 function svgIcon(key) {
   return "data:image/svg+xml," + encodeURIComponent(
@@ -432,6 +552,9 @@ function seedData() {
     { id: "c15", nom: "Crêpes", img: svgIcon("crepe"), groupe: "resto" },
     { id: "c16", nom: "Omelettes", img: svgIcon("omelette"), groupe: "resto" },
     { id: "c17", nom: "Suppléments", img: svgIcon("supplement"), groupe: "resto" },
+    { id: "c19", nom: "Macaroni", img: svgIcon("spaghetti"), groupe: "resto" },
+    { id: "c20", nom: "Accompagnements", img: svgIcon("soupe"), groupe: "resto" },
+    { id: "c21", nom: "Jus & Glaces", img: svgIcon("glace"), groupe: "jus" },
   ];
   const produits = [
     ["All Vitamines", "c1", 2500], ["La Douceur Daline", "c1", 2500], ["Moursal Sprit", "c1", 2500],
@@ -498,7 +621,24 @@ function seedData() {
 
     ["Supplément Curry / Crème / Tomate", "c17", 1000], ["Supplément Fromage", "c17", 1000],
     ["Supplément Pain", "c17", 500], ["Supplément Chocolat", "c17", 1000],
-  ].map(([nom, cat, prix]) => ({ id: uid(), nom, cat, prix, dispo: true }));
+    ["Supplément Fromage / Crème fraîche / Sauce ail", "c17", 1000],
+    ["Frites de pomme de terre", "c17", 2000], ["Frites de plantain", "c17", 2000],
+    ["Pomme de terre vapeur", "c17", 2500], ["Pomme de terre sautée", "c17", 2500],
+    ["Riz cantonais", "c17", 3500], ["Riz nature", "c17", 2000],
+
+    ["Macaroni sauté au légume", "c19", 4000], ["Macaroni sauté à la viande", "c19", 5000],
+    ["Macaroni sauté au poulet", "c19", 5000], ["Macaroni sauté au Thon", "c19", 6000],
+    ["Macaroni sauté au Jambon", "c19", 7000], ["Macaroni sauté au Capitaine", "c19", 8000],
+
+    ["Riz blanc", "c20", 0, false], ["Légumes sautés", "c20", 0, false],
+    ["Frites de plantain", "c20", 2000], ["Frites de pomme de terre", "c20", 2000],
+
+    ["Bora Bora", "c21", 4000], ["Golden Scream", "c21", 3500], ["Bubble Up", "c21", 4000],
+    ["Milk Shake Chocolat", "c21", 5000], ["Milk Shake Fraise", "c21", 5000],
+    ["Mousse au chocolat", "c21", 4000], ["Mojito à la pomme", "c21", 4000],
+    ["Freeze Bonanza", "c21", 4000], ["Lomonade", "c21", 4000], ["Menthe au lait", "c21", 3000],
+    ["Virgin Colada", "c21", 3500], ["Bol de glace", "c21", 4000],
+  ].map(([nom, cat, prix, dispo]) => ({ id: uid(), nom, cat, prix, dispo: dispo !== undefined ? dispo : true }));
   const stock = [
     ["Poulet", "pièce", 20, 5], ["Viande de bœuf", "kg", 15, 4],
     ["Capitaine", "pièce", 10, 3], ["Crevettes", "kg", 8, 2], ["Riz", "kg", 50, 10],
@@ -512,8 +652,8 @@ function seedData() {
     ["Salle VIP 1", "vip"], ["Salle VIP 2", "vip"],
   ].map(([nom, zone]) => ({ id: uid(), nom, zone }));
   return {
-    settings: { nom: "CITY RESTAURANT", ville: "Moursal, face Clinique Providence · N'Djamena", devise: "FCFA", tva: 18, nif: "", tel: "+235 68 40 80 70" },
-    cats, produits, stock, tables, commandes: [], counter: {}, factures: [], counterF: 0, menuV2: true, menuV3: true, tablesV2: true,
+    settings: { nom: "CITY RESTAURANT", ville: "Moursal, face Clinique Providence · N'Djamena", devise: "FCFA", tva: 18, nif: "", tel: "+235 68 40 80 70", margeEstimee: 30 },
+    cats, produits, stock, tables, sessions: [], commandes: [], counter: {}, counterEmporter: {}, factures: [], counterF: 0, menuV2: true, menuV3: true, menuV4: true, tablesV2: true,
     journal: [], securite: null,
   };
 }
@@ -525,7 +665,10 @@ DB.factures = DB.factures || [];
 DB.counterF = DB.counterF || 0;
 DB.settings.nif = DB.settings.nif || "";
 DB.settings.tel = DB.settings.tel || "";
+DB.settings.margeEstimee = DB.settings.margeEstimee || 30;
 DB.journal = DB.journal || [];
+DB.sessions = DB.sessions || [];
+DB.counterEmporter = DB.counterEmporter || {};
 /* Migration v1 → v2 : remplace le menu de démonstration initial par la carte « officielle »
    générique, en conservant les catégories et plats ajoutés à la main. */
 if (!DB.menuV2) {
@@ -579,6 +722,21 @@ if (!DB.menuV3) {
   DB.produits = fresh.produits.concat(customProds);
   DB.menuV3 = true;
 }
+/* Migration v3 → v4 : ajoute les catégories Macaroni, Accompagnements et Jus & Glaces,
+   et complète les Suppléments (frites, pommes de terre, riz cantonais/nature), sans toucher
+   aux catégories/produits déjà présents (prix existants préservés). */
+if (!DB.menuV4) {
+  const fresh = seedData();
+  const existingCatIds = new Set(DB.cats.map(c => c.id));
+  ["c19", "c20", "c21"].forEach(id => {
+    if (!existingCatIds.has(id)) DB.cats.push(fresh.cats.find(c => c.id === id));
+  });
+  const catsV4 = ["c17", "c19", "c20", "c21"];
+  const existingProdNoms = new Set(DB.produits.filter(p => catsV4.includes(p.cat)).map(p => p.nom));
+  const nouveaux = fresh.produits.filter(p => catsV4.includes(p.cat) && !existingProdNoms.has(p.nom));
+  DB.produits = DB.produits.concat(nouveaux);
+  DB.menuV4 = true;
+}
 /* Migration vers les tables par zones : convertit l'ancien compteur (settings.nbTables)
    en une vraie liste de tables nommées, toutes affectées par défaut à la zone "Intérieur"
    (l'admin peut ensuite les répartir dans Tables). Les commandes en cours sont réattachées par nom. */
@@ -621,6 +779,11 @@ function nextNum() {
   const d = today();
   DB.counter[d] = (DB.counter[d] || 0) + 1;
   return "#" + String(DB.counter[d]).padStart(3, "0");
+}
+function nextNumEmporter() {
+  const d = today();
+  DB.counterEmporter[d] = (DB.counterEmporter[d] || 0) + 1;
+  return "AE-" + String(DB.counterEmporter[d]).padStart(3, "0");
 }
 
 function toast(msg) {
@@ -687,7 +850,7 @@ function logJ(action) {
   if (DB.journal.length > 500) DB.journal.length = 500;
 }
 
-const CAISSIER_VIEWS = ["tables", "commande-resto", "commande-jus"];
+const CAISSIER_VIEWS = ["tables", "commande-resto", "commande-jus", "commande", "comptabilite"];
 const canSee = id => currentRole === "admin" || CAISSIER_VIEWS.includes(id);
 
 function showLock(mode) {
@@ -820,10 +983,12 @@ const VIEWS = [
   ["tables", "Tables", '<path d="M3 8h18M6 8v10M18 8v10M9 8V5h6v3"/>'],
   ["commande-resto", "Restaurant", '<path d="M4 5h16M4 12h16M4 19h10"/>'],
   ["commande-jus", "Jus", '<path d="M30 24h34l-5 48H35z" transform="translate(-4 -12) scale(0.5)"/><path d="M8 5h8M12 5v14"/>'],
+  ["commande", "Commande", '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M9 11l2 2 4-4M9 16h6"/>'],
   ["restaurant", "Restaurant", '<path d="M4 5h16M4 12h16M4 19h10"/>'],
   ["categories", "Catégories", '<path d="M4 6h7v7H4zM13 6h7v7h-7zM4 17h7v2H4zM13 17h7v2h-7z"/>'],
   ["stock", "Stock", '<path d="M12 3l9 5v8l-9 5-9-5V8zM12 3v18M3 8l9 5 9-5"/>'],
   ["factures", "Factures", '<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h6M9 16h6"/>'],
+  ["comptabilite", "Comptabilité", '<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>'],
   ["rapports", "Rapport", '<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>'],
   ["parametres", "Paramètre", '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>'],
 ];
@@ -832,22 +997,122 @@ const CAISSIER_ONLY = ["commande-resto", "commande-jus"];
 let view = "dash";
 
 function renderNav() {
-  const nb = DB.commandes.filter(enCours).length;
+  const nbAttente = DB.commandes.filter(c => c.statut === "attente").length;
   $("#nav").innerHTML = VIEWS.filter(([id]) => canSee(id) && !(currentRole === "admin" && CAISSIER_ONLY.includes(id)))
     .map(([id, nom, icon]) => `
     <button class="${view === id ? "on" : ""}" onclick="go('${id}')">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>
-      ${nom}${(id === "commandes" || id === "commande-resto" || id === "commande-jus") && nb ? `<span class="badge num">${nb}</span>` : ""}
+      <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icon}</svg></span>
+      ${nom}${id === "commande" && nbAttente ? `<span class="badge num">${nbAttente}</span>` : ""}
     </button>`).join("") + `
     <button onclick="lockNow()" style="color:var(--danger)">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+      <span class="ic" style="color:var(--danger)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></span>
       Verrouiller</button>`;
 }
 function go(v) {
   if (!canSee(v)) { toast("Accès réservé à l'administrateur"); return; }
   if (v !== view) catFilter = "all";
   view = v; render();
+  toggleSideMobile(false);
 }
+
+/* ================= En-tête (header) ================= */
+function toggleSideMobile(force) {
+  const open = typeof force === "boolean" ? force : !document.getElementById("side").classList.contains("open");
+  document.getElementById("side").classList.toggle("open", open);
+  document.getElementById("side-scrim").style.display = open ? "block" : "none";
+}
+function initiales(nom) {
+  return String(nom).trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+}
+function renderTopbarProfile() {
+  if (!currentRole) return;
+  const av = document.getElementById("tb-avatar"), nm = document.getElementById("tb-who-name"), rl = document.getElementById("tb-who-role");
+  if (!av) return;
+  const roleLabel = currentRole === "admin" ? "Administrateur" : "Caissier";
+  av.textContent = initiales(roleLabel);
+  nm.textContent = roleLabel;
+  rl.textContent = currentRole === "admin" ? "Accès complet" : "Accès caisse";
+  renderNotifBadge();
+}
+function notifsData() {
+  const alertesStock = (DB.stock || []).filter(s => s.qte <= s.seuil);
+  const commandesEnAttente = (DB.commandes || []).filter(enCours);
+  return { alertesStock, commandesEnAttente };
+}
+function renderNotifBadge() {
+  const { alertesStock, commandesEnAttente } = notifsData();
+  const total = alertesStock.length + commandesEnAttente.length;
+  const badge = document.getElementById("tb-notif-count");
+  if (!badge) return;
+  badge.style.display = total ? "flex" : "none";
+  badge.textContent = total > 9 ? "9+" : String(total);
+}
+function closeTbPanels() {
+  document.getElementById("tb-notif-panel").style.display = "none";
+  document.getElementById("tb-profile-panel").style.display = "none";
+}
+function toggleNotifMenu(e) {
+  if (e) e.stopPropagation();
+  const panel = document.getElementById("tb-notif-panel");
+  const opening = panel.style.display === "none";
+  closeTbPanels();
+  if (!opening) return;
+  const { alertesStock, commandesEnAttente } = notifsData();
+  panel.innerHTML = `<div class="pn-head">Notifications</div>` +
+    (alertesStock.length || commandesEnAttente.length ? `
+      ${commandesEnAttente.slice(0, 5).map(c => `<div class="pn-item"><b>Commande ${esc(c.num)}</b>${esc(STATUTS[c.statut])}${c.table ? " · " + esc(c.table) : ""}</div>`).join("")}
+      ${alertesStock.slice(0, 5).map(s => `<div class="pn-item"><b>Stock faible — ${esc(s.nom)}</b>${s.qte} ${esc(s.unite)} restant(s) (seuil ${s.seuil})</div>`).join("")}
+    ` : `<div class="pn-empty">Aucune alerte pour le moment.</div>`);
+  panel.style.display = "block";
+}
+function toggleProfileMenu(e) {
+  if (e) e.stopPropagation();
+  const panel = document.getElementById("tb-profile-panel");
+  const opening = panel.style.display === "none";
+  closeTbPanels();
+  if (!opening) return;
+  panel.innerHTML = `
+    ${canSee("parametres") ? `
+      <button onclick="closeTbPanels();view='parametres';render()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+        Mon profil</button>
+      <button onclick="closeTbPanels();view='parametres';render()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>
+        Paramètres</button>` : ""}
+    <button onclick="closeTbPanels();lockNow()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+      Verrouiller</button>
+    <button class="danger" onclick="closeTbPanels();lockNow('Déconnexion')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+      Déconnexion</button>`;
+  panel.style.display = "block";
+}
+document.addEventListener("click", () => closeTbPanels());
+let tbSearchDraft = "";
+function onTopbarSearchEnter(v) {
+  if (!v.trim()) return;
+  prodSearch = v;
+  const commandeViews = ["commandes", "commande-resto", "commande-jus"];
+  if (!commandeViews.includes(view)) {
+    if (!canSee(view === "dash" ? "commandes" : view)) return;
+    view = currentRole === "admin" ? "commandes" : "commande-resto";
+    afficherNouvelleCommande = true;
+  }
+  render();
+  setTimeout(() => {
+    const el = document.getElementById("prod-search");
+    if (el) { el.focus(); el.select(); }
+    const tb = document.getElementById("tb-search-input");
+    if (tb) tb.value = v;
+  }, 0);
+}
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    const el = document.getElementById("tb-search-input");
+    if (el) { el.focus(); el.select(); }
+  }
+});
 
 function render() {
   if (!currentRole) return;
@@ -856,14 +1121,19 @@ function render() {
   $("#brand-logo").src = LOGO_URI;
   $("#side-foot").innerHTML = `Profil : <b>${currentRole === "admin" ? "Administrateur" : "Caissier"}</b><br>Verrouillage auto après 10 min`;
   renderNav();
+  renderTopbarProfile();
   ({ dash: vDash, commandes: vCommandes, "commande-resto": vCommandes, "commande-jus": vCommandes, tables: vTables,
+     "table-session": vTableSession, emporter: vEmporter, comptabilite: vComptabilite, commande: vCommandeTracking,
      restaurant: vRestaurant, categories: vCategories, stock: vStock, factures: vFactures, rapports: vRapports, parametres: vParams }[view])();
   $("#main").scrollTop = 0;
 }
 
-const head = (t, extra = "") => `<div class="viewhead"><h1>${t}</h1>
-  <span class="when">${new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}</span>
-  <span class="spacer"></span>${extra}</div>`;
+const head = (t, extra = "") => {
+  const elT = document.getElementById("topbar-title"), elD = document.getElementById("topbar-date");
+  if (elT) elT.textContent = t;
+  if (elD) elD.textContent = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  return extra ? `<div class="viewhead"><span class="spacer"></span>${extra}</div>` : "";
+};
 
 /* ================= Tableau de bord ================= */
 const PALETTE_DONUT = ["#1B2A4A", "#B8862E", "#2F8A57", "#C97A1F", "#8DA3D4", "#C0392B", "#6C6A63", "#D9A536", "#5C7A99", "#9A6B3E"];
@@ -883,6 +1153,95 @@ function drawDonut(canvas, data) {
   cx.beginPath(); cx.arc(cxp, cyp, r * 0.6, 0, Math.PI * 2); cx.fill();
   cx.globalCompositeOperation = "source-over";
 }
+const KPI_ICONS = {
+  ca: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  commandes: '<path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h4"/>',
+  tables: '<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>',
+  benefice: '<circle cx="12" cy="12" r="9"/><path d="M9 15l6-6M9 9h.01M15 15h.01"/>',
+};
+function pctChange(actuel, precedent) {
+  if (precedent <= 0) return actuel > 0 ? null : 0;
+  return Math.round(((actuel - precedent) / precedent) * 100);
+}
+function trendHTML(pct) {
+  if (pct === null) return `<span class="s" style="color:var(--ink2)">Nouveau aujourd'hui</span>`;
+  if (pct === 0) return `<span class="s" style="color:var(--ink2)">= vs hier</span>`;
+  const up = pct > 0;
+  return `<span class="s" style="color:${up ? "var(--ok)" : "var(--danger)"};font-weight:700">${up ? "↑" : "↓"} ${Math.abs(pct)}% vs hier</span>`;
+}
+let dashChartPeriode = "7j";
+function setDashChartPeriode(p) { dashChartPeriode = p; render(); }
+function dashChartBuckets(periode) {
+  const valides = DB.commandes.filter(c => c.statut !== "annulee" && c.paye);
+  const now = new Date();
+  if (periode === "jour") {
+    const buckets = [];
+    for (let h = 7; h <= 23; h++) {
+      const cmds = valides.filter(c => { const d = new Date(c.date); return duJour(c) && d.getHours() === h; });
+      buckets.push({ label: h + "h", ca: cmds.reduce((s, c) => s + c.total, 0), n: cmds.length });
+    }
+    return buckets;
+  }
+  if (periode === "30j") {
+    const buckets = [];
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date(now); d.setDate(d.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      const cmds = valides.filter(c => c.date.slice(0, 10) === key);
+      buckets.push({ label: String(d.getDate()), ca: cmds.reduce((s, c) => s + c.total, 0), n: cmds.length });
+    }
+    return buckets;
+  }
+  if (periode === "12mois") {
+    const buckets = [];
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const key = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+      const cmds = valides.filter(c => c.date.slice(0, 7) === key);
+      buckets.push({ label: d.toLocaleDateString("fr-FR", { month: "short" }), ca: cmds.reduce((s, c) => s + c.total, 0), n: cmds.length });
+    }
+    return buckets;
+  }
+  // "7j" par défaut
+  const buckets = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now); d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    const cmds = valides.filter(c => c.date.slice(0, 10) === key);
+    buckets.push({ label: d.toLocaleDateString("fr-FR", { weekday: "short" }), ca: cmds.reduce((s, c) => s + c.total, 0), n: cmds.length });
+  }
+  return buckets;
+}
+function drawBarChart(canvas, buckets) {
+  const ctx = canvas.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const max = Math.max(1, ...buckets.map(b => b.ca));
+  const padL = 4, padB = 20, padT = 8, gap = Math.min(10, W / buckets.length / 4);
+  const bw = (W - padL * 2 - gap * (buckets.length - 1)) / buckets.length;
+  const gold = getComputedStyle(document.documentElement).getPropertyValue("--gold").trim() || "#F59E0B";
+  const ink2 = getComputedStyle(document.documentElement).getPropertyValue("--ink2").trim() || "#64748B";
+  buckets.forEach((b, i) => {
+    const x = padL + i * (bw + gap);
+    const h = Math.max(2, (H - padT - padB) * (b.ca / max));
+    const y = H - padB - h;
+    const r = Math.min(5, bw / 2);
+    ctx.fillStyle = b.ca > 0 ? gold : (ink2 + "30");
+    ctx.beginPath();
+    ctx.moveTo(x, y + h);
+    ctx.arcTo(x, y, x + r, y, r);
+    ctx.arcTo(x + bw, y, x + bw, y + r, r);
+    ctx.lineTo(x + bw, y + h);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = ink2;
+    ctx.font = "10px " + (getComputedStyle(document.body).fontFamily || "sans-serif");
+    ctx.textAlign = "center";
+    ctx.fillText(b.label, x + bw / 2, H - 6);
+  });
+}
 function vDash() {
   const cmds = DB.commandes.filter(c => c.statut !== "annulee");
   const jour = cmds.filter(duJour);
@@ -890,15 +1249,23 @@ function vDash() {
   const ca = payees.reduce((s, c) => s + c.total, 0);
 
   const now = new Date();
-  const debutSemaine = new Date(now); debutSemaine.setDate(now.getDate() - 6); debutSemaine.setHours(0, 0, 0, 0);
-  const debutMois = new Date(now.getFullYear(), now.getMonth(), 1);
-  const caSemaine = cmds.filter(c => c.paye && new Date(c.date) >= debutSemaine).reduce((s, c) => s + c.total, 0);
-  const caMois = cmds.filter(c => c.paye && new Date(c.date) >= debutMois).reduce((s, c) => s + c.total, 0);
+  const hierDate = new Date(now); hierDate.setDate(hierDate.getDate() - 1);
+  const hierStr = hierDate.toISOString().slice(0, 10);
+  const cmdsHier = cmds.filter(c => c.date.slice(0, 10) === hierStr);
+  const caHier = cmdsHier.filter(c => c.paye).reduce((s, c) => s + c.total, 0);
+  const marge = DB.settings.margeEstimee || 30;
+  const beneficeJour = Math.round(ca * marge / 100);
+  const beneficeHier = Math.round(caHier * marge / 100);
+  const tblStats = tablesEtat();
+  const tblOcc = tblStats.filter(t => t.occ).length;
+  const tblPct = tblStats.length ? Math.round(tblOcc / tblStats.length * 100) : 0;
 
   const compte = {};
   jour.forEach(c => c.items.forEach(i => { compte[i.nom] = (compte[i.nom] || 0) + i.qte; }));
   const top = Object.entries(compte).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const maxQ = top.length ? top[0][1] : 1;
+  const compteCa = {};
+  jour.forEach(c => c.items.forEach(i => { compteCa[i.nom] = (compteCa[i.nom] || 0) + i.qte * i.prix; }));
 
   // Répartition des ventes du jour par catégorie (diagramme circulaire du tableau de bord)
   const parCat = {};
@@ -912,45 +1279,78 @@ function vDash() {
     .map(([nom, v], i) => ({ label: nom, v, c: PALETTE_DONUT[i % PALETTE_DONUT.length] }));
 
   const alertes = DB.stock.filter(s => s.qte <= s.seuil);
+  const buckets = dashChartBuckets(dashChartPeriode);
+  const bucketCa = buckets.reduce((s, b) => s + b.ca, 0), bucketN = buckets.reduce((s, b) => s + b.n, 0);
+  const periodesChart = [["jour", "Aujourd'hui"], ["7j", "7 jours"], ["30j", "30 jours"], ["12mois", "12 mois"]];
 
   $("#main").innerHTML = head("Tableau de bord") + `
+    <p class="dash-greet">Bonjour, ${esc(DB.settings.nom)} 👋</p>
+    <p class="dash-sub">Voici l'état de votre restaurant aujourd'hui.</p>
     <div class="grid-tiles">
-      <div class="card tile"><div class="label">Recette du jour</div><div class="v num">${fmt(ca)}</div><div class="s num">${payees.length} commande(s) encaissée(s)</div></div>
-      <div class="card tile"><div class="label">Recette de la semaine</div><div class="v num">${fmt(caSemaine)}</div><div class="s">7 derniers jours</div></div>
-      <div class="card tile"><div class="label">Recette du mois</div><div class="v num">${fmt(caMois)}</div><div class="s">depuis le 1er du mois</div></div>
-      <div class="card tile"><div class="label">Commande du jour</div><div class="v num">${jour.length}</div><div class="s">tous types confondus</div></div>
+      <div class="card tile kpi kpi-big"><span class="kpi-ic green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${KPI_ICONS.ca}</svg></span>
+        <div class="label">Chiffre d'affaires</div><div class="v num">${fmt(ca)}</div>${trendHTML(pctChange(ca, caHier))}</div>
+      <div class="card tile kpi kpi-big"><span class="kpi-ic yellow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${KPI_ICONS.commandes}</svg></span>
+        <div class="label">Commandes</div><div class="v num">${jour.length}</div>${trendHTML(pctChange(jour.length, cmdsHier.length))}</div>
+      <div class="card tile kpi kpi-big"><span class="kpi-ic blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${KPI_ICONS.tables}</svg></span>
+        <div class="label">Tables occupées</div><div class="v num">${tblOcc} / ${tblStats.length}</div><span class="s" style="color:var(--accent);font-weight:700">${tblPct}% occupées</span></div>
+      <div class="card tile kpi kpi-big"><span class="kpi-ic purple"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${KPI_ICONS.benefice}</svg></span>
+        <div class="label">Bénéfice estimé</div><div class="v num">${fmt(beneficeJour)}</div>${trendHTML(pctChange(beneficeJour, beneficeHier))}
+        <div class="s" style="margin-top:2px">Estimation à ${marge}% de marge</div></div>
+    </div>
+    <div class="card pad" style="margin-bottom:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+        <div class="label">Ventes des 7 derniers jours</div>
+        <div style="display:flex;gap:6px">
+          ${periodesChart.map(([k, lbl]) => `<button class="btn ${dashChartPeriode === k ? "primary" : "ghost"} sm" onclick="setDashChartPeriode('${k}')">${lbl}</button>`).join("")}
+        </div>
+      </div>
+      ${bucketN ? `
+        <canvas id="dash-chart" style="width:100%;height:170px;display:block"></canvas>
+        <div style="display:flex;gap:22px;margin-top:12px;font-size:12.5px;color:var(--ink2)">
+          <span>Chiffre d'affaires : <b class="num" style="color:var(--ink)">${fmt(bucketCa)}</b></span>
+          <span>Commandes : <b class="num" style="color:var(--ink)">${bucketN}</b></span>
+        </div>`
+        : `<div class="empty-state"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg>
+        <p>Aucune vente enregistrée pour cette période.</p></div>`}
     </div>
     <div class="cols2">
       <div class="card pad">
+        <div class="label" style="margin-bottom:12px">Plats les plus vendus aujourd'hui</div>
+        ${top.length ? `<div class="rank">${top.map(([nom, q], i) => `
+          <div class="row"><span><b class="num" style="color:var(--gold);margin-right:6px">${i + 1}.</b>${esc(nom)}</span>
+          <b class="num">${q} · ${fmt(compteCa[nom] || 0)}</b>
+          <span class="bar"><i style="width:${Math.round(q / maxQ * 100)}%"></i></span></div>`).join("")}</div>`
+          : `<div class="empty-state"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5h16M4 12h16M4 19h10"/></svg><p>Aucune vente enregistrée aujourd'hui.</p></div>`}
+      </div>
+      <div class="card pad">
+        <div class="label" style="margin-bottom:12px">Alertes de stock</div>
+        ${alertes.length ? `<table><thead><tr><th></th><th>Article</th><th class="tr-num">Restant</th><th class="tr-num">Seuil</th></tr></thead><tbody>
+          ${alertes.map(s => `<tr><td>${s.qte <= 0 ? "🔴" : "🟠"}</td><td>${esc(s.nom)}</td><td class="tr-num low num">${s.qte} ${esc(s.unite)}</td><td class="tr-num num">${s.seuil}</td></tr>`).join("")}
+        </tbody></table>`
+          : `<div class="empty-state"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg><p>🟢 Tous les articles sont au-dessus de leur seuil.</p></div>`}
+      </div>
+      <div class="card pad" style="grid-column:1/-1">
         <div class="label" style="margin-bottom:12px">Ventes du jour par catégorie</div>
         ${donutData.length ? `<div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
           <canvas id="donut-cat" width="130" height="130"></canvas>
           <div class="legend" style="flex:1;min-width:160px">${donutData.map(x => `
             <div class="row"><span class="dot" style="background:${x.c}"></span><span>${esc(x.label)}</span><b class="num">${fmt(x.v)}</b></div>`).join("")}</div>
-        </div>` : `<div class="empty">Aucune vente enregistrée aujourd'hui.<br>Passez par <b>Commandes</b> pour créer la première commande.</div>`}
-      </div>
-      <div class="card pad">
-        <div class="label" style="margin-bottom:12px">Plats les plus vendus aujourd'hui</div>
-        ${top.length ? `<div class="rank">${top.map(([nom, q]) => `
-          <div class="row"><span>${esc(nom)}</span><b class="num">${q}</b>
-          <span class="bar"><i style="width:${Math.round(q / maxQ * 100)}%"></i></span></div>`).join("")}</div>`
-          : `<div class="empty">Aucune vente enregistrée aujourd'hui.</div>`}
-      </div>
-      <div class="card pad" style="grid-column:1/-1">
-        <div class="label" style="margin-bottom:12px">Alertes de stock</div>
-        ${alertes.length ? `<table><thead><tr><th>Article</th><th class="tr-num">Restant</th><th class="tr-num">Seuil</th></tr></thead><tbody>
-          ${alertes.map(s => `<tr><td>${esc(s.nom)}</td><td class="tr-num low num">${s.qte} ${esc(s.unite)}</td><td class="tr-num num">${s.seuil}</td></tr>`).join("")}
-        </tbody></table>`
-          : `<div class="empty">Aucune alerte — tous les articles sont au-dessus de leur seuil.</div>`}
+        </div>` : `<div class="empty-state"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><p>Aucune vente enregistrée aujourd'hui.<br>Passez par <b>Commandes</b> pour créer la première commande.</p></div>`}
       </div>
     </div>`;
   if (donutData.length) drawDonut($("#donut-cat"), donutData);
+  if (bucketN) drawBarChart($("#dash-chart"), buckets);
 }
 
 /* ================= Caisse ================= */
-let cart = {}, cartType = "surplace", cartTable = "", catFilter = "all";
+let cart = {}, cartType = "surplace", cartTable = "", cartClient = "", cartRemise = 0, catFilter = "all";
 
-function addCart(pid) { cart[pid] = (cart[pid] || 0) + 1; render(); }
+function addCart(pid) {
+  cart[pid] = (cart[pid] || 0) + 1;
+  render();
+  const tk = document.querySelector(".tk-total");
+  if (tk) { tk.classList.add("pulse"); setTimeout(() => tk.classList.remove("pulse"), 260); }
+}
 function decCart(pid) { if (--cart[pid] <= 0) delete cart[pid]; render(); }
 
 function cartToOrder(paye, paiement) {
@@ -958,34 +1358,49 @@ function cartToOrder(paye, paiement) {
     const p = DB.produits.find(x => x.id === pid);
     return { pid, nom: p.nom, prix: p.prix, qte };
   });
+  const sousTotal = items.reduce((s, i) => s + i.prix * i.qte, 0);
+  const remise = Math.min(Math.max(0, +cartRemise || 0), sousTotal);
   const c = {
-    id: uid(), num: nextNum(), date: new Date().toISOString(),
+    id: uid(), num: cartType === "emporter" ? nextNumEmporter() : nextNum(), date: new Date().toISOString(),
     type: cartType, table: cartType === "surplace" ? cartTable || null : null,
-    items, total: items.reduce((s, i) => s + i.prix * i.qte, 0),
+    client: cartType !== "surplace" ? (cartClient.trim() || null) : null,
+    sessionId: cartType === "surplace" ? sessionActive : null,
+    items, sousTotal, remise, total: sousTotal - remise,
     statut: "attente", paye, paiement: paiement || null,
+    caissier: currentRole === "admin" ? "Administrateur" : "Caissier",
   };
   DB.commandes.unshift(c);
-  cart = {}; cartTable = "";
+  cart = {}; cartTable = ""; cartClient = ""; cartRemise = 0; sessionActive = null;
   save();
   return c;
 }
 function sendKitchen() {
   if (cartType === "surplace" && !cartTable) { toast("Choisissez d'abord une table"); return; }
+  const versTable = cartType === "surplace";
+  const tableSession = versTable ? sessionActive : null;
   const c = cartToOrder(false, null);
   afficherNouvelleCommande = false;
   toast(`Commande ${c.num} envoyée en cuisine`);
+  if (versTable) {
+    const t = tablesEtat().find(x => x.session && x.session.id === tableSession);
+    tableSessionAffichee = t ? t.id : null;
+    view = tableSessionAffichee ? "table-session" : view;
+  }
   render();
 }
 function payCart() {
   if (cartType === "surplace" && !cartTable) { toast("Choisissez d'abord une table"); return; }
-  const total = Object.entries(cart).reduce((s, [pid, q]) => {
+  const sousTotal = Object.entries(cart).reduce((s, [pid, q]) => {
     const p = DB.produits.find(x => x.id === pid); return s + p.prix * q;
   }, 0);
+  const total = sousTotal - Math.min(Math.max(0, +cartRemise || 0), sousTotal);
   openPayModal(total, paiement => {
     const c = cartToOrder(true, paiement);
     afficherNouvelleCommande = false;
     closeModal();
-    toast(`Commande ${c.num} encaissée`);
+    const clientNom = c.client || (c.type === "emporter" ? "À emporter" : c.type === "livraison" ? "Livraison" : "Sur place");
+    const f = creerFactureAuto({ items: c.items, total: c.total, sousTotal: c.sousTotal, remise: c.remise, paiement: c.paiement, client: clientNom, cmdNum: c.num, orderId: c.id, type: c.type, table: c.table });
+    toast(`Commande ${c.num} encaissée — Facture ${f.num} générée`);
     showReceipt(c);
     render();
   });
@@ -1053,11 +1468,16 @@ function receiptText(c) {
 }
 function showReceipt(c) {
   openModal("Reçu " + c.num, `
+    <div style="display:flex;align-items:center;gap:8px;background:var(--ok-soft);color:var(--ok);border-radius:9px;padding:10px 12px;margin-bottom:12px;font-weight:700;font-size:13.5px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+      Paiement enregistré avec succès !
+    </div>
     <div class="receipt">${esc(receiptText(c))}</div>
-    <div style="display:flex;gap:8px;margin-top:12px">
-      <button class="btn primary" style="flex:1" onclick="printReceipt('${c.id}')">Imprimer</button>
-      <button class="btn" style="flex:1" onclick="closeModal();newFacture('${c.id}')">Facture</button>
-      <button class="btn" style="flex:1" onclick="closeModal()">Fermer</button>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn primary" style="flex:1;min-width:110px" onclick="printReceipt('${c.id}')">Imprimer</button>
+      <button class="btn" style="flex:1;min-width:110px" onclick="closeModal();newFacture('${c.id}')">Voir la facture</button>
+      <button class="btn ghost" style="flex:1;min-width:110px" onclick="closeModal();afficherNouvelleCommande=true;cart={};cartTable='';cartClient='';cartRemise=0;render()">+ Nouvelle commande</button>
+      <button class="btn ghost" style="flex:1;min-width:110px" onclick="closeModal()">Fermer</button>
     </div>`);
 }
 function printReceipt(id) {
@@ -1073,66 +1493,94 @@ function printReceipt(id) {
 let afficherNouvelleCommande = false;
 const TITRE_COMMANDE = { commandes: "Commandes", "commande-resto": "Restaurant", "commande-jus": "Jus" };
 function groupeDeVue() { return view === "commande-resto" ? "resto" : view === "commande-jus" ? "jus" : null; }
+
+/* Regroupement de la barre de catégories en macro-onglets lisibles pour la caisse.
+   Chaque catégorie existante (DB.cats) est classée automatiquement dans un seul macro-groupe,
+   sans jamais supprimer ni déplacer les catégories/produits réels. */
+const MACRO_JUS = [["Jus naturels", ["c4"]], ["Jus industrialisés", ["c18"]], ["Glaces", ["c21"]]];
+const MACRO_RESTO = [
+  ["Plats", ["c8", "c9", "c19"]],
+  ["Entrées", ["c13", "c14"]],
+  ["Accompagnements", ["c17", "c20"]],
+  ["Viandes / Poulets / Poissons", ["c5", "c6", "c7", "c12"]],
+  ["Fast-food", ["c10", "c11"]],
+  ["Desserts", ["c15"]],
+  ["Autres", ["c1", "c2", "c3", "c16"]],
+];
+function macroGroupes(groupe) {
+  if (groupe === "jus") return MACRO_JUS;
+  if (groupe === "resto") return MACRO_RESTO;
+  return MACRO_RESTO.concat(MACRO_JUS);
+}
+let prodSearch = "";
+const normTxt = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+function produitsFiltres() {
+  const groupe = groupeDeVue();
+  const catsAffichees = DB.cats.filter(c => c.active !== false && (!groupe || c.groupe === groupe));
+  const idsAffiches = new Set(catsAffichees.map(c => c.id));
+  const base = DB.produits.filter(p => idsAffiches.has(p.cat));
+  if (prodSearch.trim()) {
+    const q = normTxt(prodSearch.trim());
+    return base.filter(p => normTxt(p.nom).includes(q));
+  }
+  if (catFilter !== "all") {
+    if (catFilter.startsWith("macro:")) {
+      const label = catFilter.slice(6);
+      const groupe2 = macroGroupes(groupe).find(([l]) => l === label);
+      const ids = new Set(groupe2 ? groupe2[1] : []);
+      return base.filter(p => ids.has(p.cat));
+    }
+    return base.filter(p => p.cat === catFilter);
+  }
+  return base;
+}
+function setCatFilter(f) { catFilter = f; prodSearch = ""; render(); }
+function prodCard(p) {
+  return `<button class="prod ${p.dispo ? "" : "off"}" onclick="addCart('${p.id}')">
+    <span class="n">${esc(p.nom)}</span><span class="p num">${fmt(p.prix)}</span></button>`;
+}
+function onProdSearch(v) {
+  prodSearch = v;
+  const el = document.getElementById("prods-list");
+  if (el) el.innerHTML = produitsFiltres().map(prodCard).join("") || `<div class="empty">Aucun produit trouvé pour « ${esc(v)} ».</div>`;
+}
 function vCommandes() {
   const titre = TITRE_COMMANDE[view] || "Commandes";
   const forceBuilder = view === "commande-resto" || view === "commande-jus";
-  const cols = [["attente", "En attente"], ["prepa", "En préparation"], ["prete", "Prêtes"], ["servie", "Terminées (aujourd'hui)"]];
-  const of = st => DB.commandes.filter(c => c.statut === st && (st !== "servie" || duJour(c)));
-  const NEXT = { attente: ["prepa", "Commencer"], prepa: ["prete", "Prête"], prete: ["servie", "Servie / livrée"] };
-
   const ouvrirBuilder = forceBuilder || afficherNouvelleCommande || cartTable || Object.keys(cart).length > 0;
 
   $("#main").innerHTML = head(titre, forceBuilder ? "" : (!ouvrirBuilder
       ? `<button class="btn primary" onclick="afficherNouvelleCommande=true;render()">+ Nouvelle commande</button>`
-      : `<button class="btn ghost" onclick="afficherNouvelleCommande=false;cart={};cartTable='';render()">Annuler la commande</button>`)) +
-    (ouvrirBuilder ? builderCommandeHTML() : "") + `
-    <div class="label" style="margin:${ouvrirBuilder ? "18px" : "0"} 0 10px">Suivi du restaurant</div>
-    <div class="kanban">
-      ${cols.map(([st, titre]) => {
-        const list = of(st);
-        return `<div class="kcol">
-          <div class="label"><span>${titre}</span><span class="num">${list.length}</span></div>
-          <div class="kcards">
-            ${list.map(c => `
-              <div class="card order">
-                <div class="top"><b class="num">${c.num}</b><span class="pill ${c.paye ? "paye" : "impaye"}">${c.paye ? "Payée" : "À encaisser"}</span></div>
-                <div class="meta num">${hhmm(c.date)} · ${TYPES[c.type]}${c.table ? " · " + c.table : ""}</div>
-                <ul>${c.items.map(i => `<li><span class="num">${i.qte}× ${esc(i.nom)}</span><span class="num">${fmt(i.prix * i.qte)}</span></li>`).join("")}</ul>
-                <div class="acts">
-                  ${NEXT[st] ? `<button class="btn primary sm" onclick="setStatut('${c.id}','${NEXT[st][0]}')">${NEXT[st][1]}</button>` : ""}
-                  ${!c.paye ? `<button class="btn ok sm" onclick="payOrder('${c.id}')">Encaisser</button>` : `<button class="btn sm" onclick="showReceipt(DB.commandes.find(x=>x.id==='${c.id}'))">Reçu</button><button class="btn sm" onclick="newFacture('${c.id}')">Facture</button>`}
-                  ${st !== "servie" ? `<button class="btn danger sm" onclick="cancelOrder('${c.id}')">Annuler</button>` : ""}
-                </div>
-              </div>`).join("") || `<div class="empty">—</div>`}
-          </div>
-        </div>`;
-      }).join("")}
-    </div>`;
+      : `<button class="btn ghost" onclick="afficherNouvelleCommande=false;cart={};cartTable='';cartClient='';cartRemise=0;render()">Annuler la commande</button>`)) +
+    (ouvrirBuilder ? builderCommandeHTML() : `<div class="empty-state">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h4"/></svg>
+        <p>Sélectionnez « + Nouvelle commande » pour composer une commande.<br>Le suivi des commandes en cours se fait désormais dans <b>Commande</b>.</p>
+      </div>`);
 }
 function builderCommandeHTML() {
   const groupe = groupeDeVue();
-  const catsAffichees = groupe ? DB.cats.filter(c => c.groupe === groupe) : DB.cats;
-  const idsAffiches = new Set(catsAffichees.map(c => c.id));
-  const prods = DB.produits.filter(p => (catFilter === "all" ? idsAffiches.has(p.cat) : p.cat === catFilter));
+  const prods = produitsFiltres();
   const items = Object.entries(cart).map(([pid, qte]) => {
     const p = DB.produits.find(x => x.id === pid);
     return p ? { ...p, qte } : null;
   }).filter(Boolean);
-  const total = items.reduce((s, i) => s + i.prix * i.qte, 0);
-  const tablesLibres = tablesEtat().filter(t => !t.occ);
+  const sousTotal = items.reduce((s, i) => s + i.prix * i.qte, 0);
+  const remise = Math.min(Math.max(0, +cartRemise || 0), sousTotal);
+  const total = sousTotal - remise;
+  const tablesOuvrables = tablesEtat().filter(t => t.etatTable !== "apayer");
 
   return `
     <div class="pos" style="margin-bottom:8px">
       <div>
-        <div class="label" style="margin-bottom:8px">Type</div>
+        <input type="search" id="prod-search" placeholder="Rechercher un produit… (ex. « poulet », « mang », « glace »)"
+          style="width:100%;margin-bottom:12px" value="${esc(prodSearch)}" oninput="onProdSearch(this.value)">
+        <div class="label" style="margin-bottom:8px">Catégories</div>
         <div class="cats">
-          <button class="sansimg ${catFilter === "all" ? "on" : ""}" onclick="catFilter='all';render()">Tout</button>
-          ${catsAffichees.map(c => `<button class="${c.img ? "" : "sansimg "}${catFilter === c.id ? "on" : ""}" onclick="catFilter='${c.id}';render()">${c.img ? `<img src="${c.img}" alt="">` : ""}${esc(c.nom)}</button>`).join("")}
+          <button class="sansimg ${catFilter === "all" ? "on" : ""}" onclick="setCatFilter('all')">Tout</button>
+          ${macroGroupes(groupe).map(([label]) => `<button class="sansimg ${catFilter === "macro:" + label ? "on" : ""}" onclick="setCatFilter('macro:${esc(label)}')">${esc(label)}</button>`).join("")}
         </div>
-        <div class="prods">
-          ${prods.map(p => `<button class="prod ${p.dispo ? "" : "off"}" onclick="addCart('${p.id}')">
-            <span class="n">${esc(p.nom)}</span><span class="p num">${fmt(p.prix)}</span></button>`).join("")
-          || `<div class="empty">Aucun produit dans ce type.</div>`}
+        <div class="prods" id="prods-list">
+          ${prods.map(prodCard).join("") || `<div class="empty">Aucun produit trouvé.</div>`}
         </div>
       </div>
       <div class="card ticket">
@@ -1142,10 +1590,12 @@ function builderCommandeHTML() {
           ${Object.entries(TYPES).map(([k, v]) => `<button class="${cartType === k ? "on" : ""}" onclick="cartType='${k}';render()">${v}</button>`).join("")}
         </div>
         ${cartType === "surplace" ? `<div class="tk-table">
-          <select style="width:100%" onchange="cartTable=this.value">
+          <select style="width:100%" onchange="choisirTablePourCommande(this.value)">
             <option value="">— Choisir la table —</option>
-            ${tablesLibres.map(t => `<option value="${esc(t.nom)}" ${t.nom === cartTable ? "selected" : ""}>${esc(t.nom)} (${ZONES[t.zone]})</option>`).join("")}
-          </select></div>` : ""}
+            ${tablesOuvrables.map(t => `<option value="${esc(t.id)}" ${t.nom === cartTable ? "selected" : ""}>${esc(t.nom)} (${ZONES[t.zone]})</option>`).join("")}
+          </select></div>` : `<div class="tk-table">
+          <input type="text" placeholder="Client (facultatif — sinon « ${TYPES[cartType]} »)" style="width:100%" value="${esc(cartClient)}" oninput="cartClient=this.value">
+          </div>`}
         <div class="tk-items">
           ${items.length ? items.map(i => `
             <div class="tk-item">
@@ -1159,13 +1609,40 @@ function builderCommandeHTML() {
             </div>`).join("")
           : `<div class="empty">Touchez un produit pour l'ajouter.</div>`}
         </div>
+        <div class="tk-calc">
+          <div class="row"><span>Sous-total</span><b class="num">${fmt(sousTotal)}</b></div>
+          <div class="row"><span>Remise</span><span class="tk-remise"><input type="number" min="0" max="${sousTotal}" inputmode="numeric" value="${cartRemise || ""}" placeholder="0" oninput="onCartRemise(this.value)"><b class="num">FCFA</b></span></div>
+        </div>
         <div class="tk-total"><span>Total</span><span class="v num">${fmt(total)}</span></div>
         <div class="tk-actions">
-          <button class="btn primary" ${items.length ? "" : "disabled"} onclick="payCart()">Encaisser ${items.length ? fmt(total) : ""}</button>
-          <button class="btn" ${items.length ? "" : "disabled"} onclick="sendKitchen()">Envoyer en cuisine (payer plus tard)</button>
+          ${cartType === "surplace"
+            ? `<button class="btn primary" ${items.length && cartTable ? "" : "disabled"} onclick="sendKitchen()">Valider la commande</button>
+               <p style="margin:6px 0 0;font-size:12px;color:var(--ink2);text-align:center">Le paiement se fait à la fin, depuis la fiche de la table (bouton Facture).</p>`
+            : `<button class="btn cta" ${items.length ? "" : "disabled"} onclick="payCart()">Encaisser et générer la facture${items.length ? " · " + fmt(total) : ""}</button>
+               <button class="btn" ${items.length ? "" : "disabled"} onclick="sendKitchen()">Envoyer en cuisine (payer plus tard)</button>`}
         </div>
       </div>
     </div>`;
+}
+function onCartRemise(v) { cartRemise = Math.max(0, +v || 0); refreshTicketTotals(); }
+function refreshTicketTotals() {
+  const items = Object.entries(cart).map(([pid, qte]) => {
+    const p = DB.produits.find(x => x.id === pid);
+    return p ? { ...p, qte } : null;
+  }).filter(Boolean);
+  const sousTotal = items.reduce((s, i) => s + i.prix * i.qte, 0);
+  const remise = Math.min(Math.max(0, +cartRemise || 0), sousTotal);
+  const total = sousTotal - remise;
+  const totalEl = document.querySelector(".tk-total .v");
+  if (totalEl) totalEl.textContent = fmt(total);
+  const ctaBtn = document.querySelector(".tk-actions .btn.cta");
+  if (ctaBtn && !ctaBtn.disabled) ctaBtn.textContent = "Encaisser et générer la facture · " + fmt(total);
+}
+function choisirTablePourCommande(tableId) {
+  if (!tableId) { cartTable = ""; sessionActive = null; return; }
+  const t = tablesEtat().find(x => x.id === tableId);
+  const session = t.session || ouvrirSession(tableId);
+  sessionActive = session.id; cartTable = t.nom;
 }
 function setStatut(id, st) {
   const c = DB.commandes.find(x => x.id === id);
@@ -1176,38 +1653,203 @@ function setStatut(id, st) {
 }
 function cancelOrder(id) {
   const c = DB.commandes.find(x => x.id === id);
-  askConfirm("Annuler la commande " + c.num + " ?", () => {
-    c.statut = "annulee";
-    logJ(`Annulation de la commande ${c.num} (${fmt(c.total)})`);
-    save(); render();
-    toast("Commande " + c.num + " annulée");
-  }, true);
+  openModal("Annuler la commande " + c.num, `
+    <p style="margin:0 0 12px;color:var(--ink2);font-size:13.5px">Cette action est irréversible.</p>
+    <div class="field"><span>Motif de l'annulation (facultatif)</span><input id="ann-motif" placeholder="Ex. : client parti, erreur de saisie…"></div>
+    <button class="btn danger" style="width:100%;margin-top:14px" onclick="confirmCancelOrder('${id}')">Confirmer l'annulation</button>`);
+}
+function confirmCancelOrder(id) {
+  const c = DB.commandes.find(x => x.id === id);
+  const motif = $("#ann-motif").value.trim();
+  c.statut = "annulee";
+  c.motifAnnulation = motif || null;
+  c.annulePar = currentRole === "admin" ? "Administrateur" : "Caissier";
+  c.dateAnnulation = new Date().toISOString();
+  logJ(`Annulation de la commande ${c.num}${motif ? " — motif : " + motif : ""} (${fmt(c.total)})`);
+  save(); closeModal(); render();
+  toast("Commande " + c.num + " annulée");
+}
+
+/* ================= Module Commande (suivi & traitement) ================= */
+let commandeTab = "attente", commandeRecherche = "", commandeFiltreType = "all", commandeFiltreDate = "jour";
+const COMMANDE_TABS = [
+  ["attente", "🟠 En attente"],
+  ["prepa", "🔵 En préparation"],
+  ["prete", "🟢 Prêtes"],
+  ["annulee", "🔴 Annulées"],
+];
+function setCommandeTab(t) { commandeTab = t; render(); }
+function appliquerFiltresCommande() {
+  commandeRecherche = $("#cm-rech").value;
+  commandeFiltreType = $("#cm-type").value;
+  commandeFiltreDate = $("#cm-date").value;
+  render();
+}
+function reinitialiserFiltresCommande() {
+  commandeRecherche = ""; commandeFiltreType = "all"; commandeFiltreDate = "jour";
+  render();
+}
+function commandesFiltreesParStatut(st) {
+  let list = DB.commandes.filter(c => c.statut === st);
+  if (commandeFiltreDate === "jour") list = list.filter(duJour);
+  if (commandeFiltreType !== "all") list = list.filter(c => c.type === commandeFiltreType);
+  if (commandeRecherche.trim()) {
+    const q = normTxt(commandeRecherche.trim());
+    list = list.filter(c => normTxt(c.num).includes(q) || (c.table && normTxt(c.table).includes(q)));
+  }
+  return list.sort((a, b) => b.date.localeCompare(a.date));
+}
+function tempsEcoule(dateISO) {
+  const min = Math.max(0, Math.floor((Date.now() - new Date(dateISO).getTime()) / 60000));
+  if (min < 1) return "à l'instant";
+  if (min < 60) return min + " min";
+  return Math.floor(min / 60) + " h " + String(min % 60).padStart(2, "0") + " min";
+}
+function carteCommande(c, st) {
+  const urgence = st === "prepa" ? (Math.floor((Date.now() - new Date(c.date).getTime()) / 60000) >= 20 ? "danger" : Math.floor((Date.now() - new Date(c.date).getTime()) / 60000) >= 10 ? "warn" : "ok") : null;
+  return `
+    <div class="card order">
+      <div class="top"><b class="num">${esc(c.num)}</b><span class="pill ${c.paye ? "paye" : "impaye"}">${c.paye ? "Payée" : c.sessionId ? "Table ouverte" : "À encaisser"}</span></div>
+      <div class="meta num">${new Date(c.date).toLocaleDateString("fr-FR")} ${hhmm(c.date)} · ${TYPES[c.type]}${c.table ? " · " + esc(c.table) : ""}${c.client ? " · " + esc(c.client) : ""}</div>
+      ${st === "prepa" ? `<div class="meta num" style="color:var(--${urgence === "danger" ? "danger" : urgence === "warn" ? "warn" : "ok"});font-weight:700">⏱ Temps écoulé : ${tempsEcoule(c.date)}</div>` : ""}
+      <ul>${c.items.map(i => `<li><span class="num">${i.qte}× ${esc(i.nom)}</span><span class="num">${fmt(i.prix * i.qte)}</span></li>`).join("")}</ul>
+      <div class="meta num" style="display:flex;justify-content:space-between;margin-top:2px">
+        <span>${c.caissier ? "Par " + esc(c.caissier) : ""}</span><b>${fmt(c.total)}</b>
+      </div>
+      ${st === "annulee" ? `<div class="meta" style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)">
+          ${c.motifAnnulation ? `Motif : ${esc(c.motifAnnulation)}<br>` : "Aucun motif renseigné.<br>"}
+          Annulée par : ${esc(c.annulePar || "—")}</div>` : ""}
+      <div class="acts">
+        ${st === "attente" ? `<button class="btn primary sm" onclick="setStatut('${c.id}','prepa')">Commencer</button>` : ""}
+        ${st === "prepa" ? `<button class="btn primary sm" onclick="setStatut('${c.id}','prete')">Marquer comme prête</button>` : ""}
+        ${st === "prete" ? `<button class="btn ok sm" onclick="setStatut('${c.id}','servie')">Servir / Terminer</button>` : ""}
+        <button class="btn sm" onclick="voirDetailsCommande('${c.id}')">Voir détails</button>
+        ${st !== "annulee" && !c.paye ? `<button class="btn ok sm" onclick="payOrder('${c.id}')">Encaisser</button>` : ""}
+        ${st !== "annulee" ? `<button class="btn danger sm" onclick="cancelOrder('${c.id}')">Annuler</button>` : ""}
+      </div>
+    </div>`;
+}
+function voirDetailsCommande(id) {
+  const c = DB.commandes.find(x => x.id === id);
+  if (!c) return;
+  openModal("Commande " + c.num, `
+    <div style="display:flex;flex-direction:column;gap:8px;font-size:13.5px">
+      <div><b>Statut :</b> ${esc(STATUTS[c.statut])}</div>
+      <div><b>Date :</b> ${new Date(c.date).toLocaleDateString("fr-FR")} à ${hhmm(c.date)}</div>
+      <div><b>Type :</b> ${esc(TYPES[c.type])}${c.table ? " · Table " + esc(c.table) : ""}${c.client ? " · " + esc(c.client) : ""}</div>
+      ${c.caissier ? `<div><b>Personnel :</b> ${esc(c.caissier)}</div>` : ""}
+      <table style="margin-top:6px"><thead><tr><th>Produit</th><th class="tr-num">Qté</th><th class="tr-num">P.U.</th><th class="tr-num">Total</th></tr></thead><tbody>
+        ${c.items.map(i => `<tr><td>${esc(i.nom)}</td><td class="tr-num num">${i.qte}</td><td class="tr-num num">${fmt(i.prix)}</td><td class="tr-num num">${fmt(i.prix * i.qte)}</td></tr>`).join("")}
+      </tbody></table>
+      ${c.remise ? `<div><b>Remise :</b> ${fmt(c.remise)}</div>` : ""}
+      <div style="font-size:15px"><b>Total : ${fmt(c.total)}</b></div>
+      <div><b>Paiement :</b> ${c.paye ? "Réglée" : "En attente de paiement"}${c.paiement ? " · " + MODES[c.paiement.mode] : ""}</div>
+      ${c.statut === "annulee" ? `<div style="margin-top:6px;padding-top:8px;border-top:1px solid var(--line)">
+          <b>Motif d'annulation :</b> ${c.motifAnnulation ? esc(c.motifAnnulation) : "Non renseigné"}<br>
+          <b>Annulée par :</b> ${esc(c.annulePar || "—")}${c.dateAnnulation ? " le " + new Date(c.dateAnnulation).toLocaleDateString("fr-FR") + " à " + hhmm(c.dateAnnulation) : ""}</div>` : ""}
+    </div>
+    <button class="btn ghost" style="width:100%;margin-top:14px" onclick="closeModal()">Fermer</button>`);
+}
+function vCommandeTracking() {
+  const compte = st => DB.commandes.filter(c => c.statut === st && duJour(c)).length;
+  const list = commandesFiltreesParStatut(commandeTab);
+  $("#main").innerHTML = head("Commandes", `
+      <span class="tb-date" style="font-weight:600" id="cm-heure">${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span>
+      <button class="btn ghost sm" onclick="render()">↻ Actualiser</button>`) + `
+    <div class="grid-tiles">
+      ${COMMANDE_TABS.map(([st, lbl]) => `
+        <div class="card tile" style="cursor:pointer;${commandeTab === st ? "border-color:var(--gold);box-shadow:0 0 0 2px " + "var(--gold-soft)" : ""}" onclick="setCommandeTab('${st}')">
+          <div class="label">${lbl}</div><div class="v num">${compte(st)}</div><div class="s">aujourd'hui</div>
+        </div>`).join("")}
+    </div>
+    <div class="card pad" style="margin-bottom:16px">
+      <div class="formrow" style="flex-wrap:wrap;gap:10px">
+        <div class="field" style="flex:1;min-width:170px"><span>Recherche (n° ou table)</span><input id="cm-rech" value="${esc(commandeRecherche)}" placeholder="Ex. : #012 ou Table 3"></div>
+        <div class="field" style="flex:1;min-width:150px"><span>Type</span>
+          <select id="cm-type"><option value="all" ${commandeFiltreType === "all" ? "selected" : ""}>Tous types</option>
+            ${Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${commandeFiltreType === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+        <div class="field" style="flex:1;min-width:150px"><span>Période</span>
+          <select id="cm-date"><option value="jour" ${commandeFiltreDate === "jour" ? "selected" : ""}>Aujourd'hui</option>
+            <option value="tout" ${commandeFiltreDate === "tout" ? "selected" : ""}>Tout l'historique</option></select></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn primary sm" onclick="appliquerFiltresCommande()">Filtrer</button>
+        <button class="btn ghost sm" onclick="reinitialiserFiltresCommande()">Réinitialiser</button>
+      </div>
+    </div>
+    <div class="label" style="margin-bottom:10px">${COMMANDE_TABS.find(([st]) => st === commandeTab)[1]} (${list.length})</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px">
+      ${list.map(c => carteCommande(c, commandeTab)).join("") || `<div class="empty-state" style="grid-column:1/-1">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M9 11l2 2 4-4M9 16h6"/></svg>
+        <p>Aucune commande dans « ${esc(COMMANDE_TABS.find(([st]) => st === commandeTab)[1].replace(/^\S+\s/, ""))} » pour l'instant.</p>
+      </div>`}
+    </div>`;
 }
 function payOrder(id) {
   const c = DB.commandes.find(x => x.id === id);
   openPayModal(c.total, paiement => {
     c.paye = true; c.paiement = paiement; save();
-    closeModal(); toast("Commande " + c.num + " encaissée");
+    closeModal();
+    const clientNom = c.client || (c.type === "emporter" ? "À emporter" : c.type === "livraison" ? "Livraison" : "Sur place");
+    const f = creerFactureAuto({ items: c.items, total: c.total, sousTotal: c.sousTotal, remise: c.remise, paiement: c.paiement, client: clientNom, cmdNum: c.num, orderId: c.id, type: c.type, table: c.table });
+    toast(`Commande ${c.num} encaissée — Facture ${f.num} générée`);
     showReceipt(c); render();
   });
+}
+function voirTableDeSession(sessionId) {
+  const s = DB.sessions.find(x => x.id === sessionId);
+  if (!s) return;
+  tableSessionAffichee = s.tableId; view = "table-session"; render();
 }
 
 /* ================= Tables ================= */
 const ZONES = { interieur: "Table intérieure", exterieur: "Table extérieure", vip: "Salle VIP" };
 let zoneChoisie = null;
+
+/* ---- Sessions de table : une table ouverte accumule plusieurs commandes ---- */
+function sessionOuvertePour(tableId) {
+  return DB.sessions.find(s => s.tableId === tableId && s.etat !== "fermee");
+}
+function commandesDeSession(sessionId) {
+  return DB.commandes.filter(c => c.sessionId === sessionId && c.statut !== "annulee");
+}
+function ouvrirSession(tableId) {
+  const s = { id: uid(), tableId, ouvertLe: new Date().toISOString(), fermeLe: null, etat: "ouverte" };
+  DB.sessions.push(s);
+  save();
+  return s;
+}
 function tablesEtat() {
   return DB.tables.map(t => {
-    const cmd = DB.commandes.find(c => c.type === "surplace" && String(c.table) === String(t.nom) && enCours(c));
-    return { ...t, occ: !!cmd, cmd };
+    const session = sessionOuvertePour(t.id);
+    const cmds = session ? commandesDeSession(session.id) : [];
+    const total = cmds.reduce((s, c) => s + c.total, 0);
+    return {
+      ...t, session, occ: !!session,
+      etatTable: !session ? "libre" : (session.etat === "addition" ? "apayer" : "encours"),
+      nbCommandes: cmds.length, total,
+    };
   });
 }
 function vTables() {
   const ts = tablesEtat();
   const nbOcc = ts.filter(t => t.occ).length;
+  const pctOcc = ts.length ? Math.round(nbOcc / ts.length * 100) : 0;
+  const occBanner = `
+    <div class="card pad" style="margin-bottom:16px;display:flex;align-items:center;gap:22px;flex-wrap:wrap">
+      <div>
+        <div class="v num" style="font-size:36px;font-weight:800;line-height:1">${nbOcc} / ${ts.length}</div>
+        <div class="s" style="color:var(--ink2);margin-top:4px">${pctOcc}% des tables occupées</div>
+      </div>
+      <div style="flex:1;min-width:160px;height:10px;border-radius:99px;background:var(--surface2);overflow:hidden">
+        <div style="height:100%;width:${pctOcc}%;background:var(--accent);border-radius:99px;transition:width .3s"></div>
+      </div>
+    </div>`;
 
   // Étape 1 : choix de la zone (apparaît à droite du menu quand on clique sur « Tables »)
   if (!zoneChoisie) {
-    $("#main").innerHTML = head("Tables", `<span class="when num">${nbOcc} occupée(s) / ${ts.length}</span>`) + `
+    const cmdsEmporterJour = DB.commandes.filter(c => c.type === "emporter" && duJour(c) && c.statut !== "annulee");
+    $("#main").innerHTML = head("Tables") + occBanner + `
       <div class="cols3">
         ${Object.entries(ZONES).map(([z, nom]) => {
           const dans = ts.filter(t => t.zone === z);
@@ -1218,6 +1860,11 @@ function vTables() {
             <div class="s" style="color:var(--ink2)">${occ} occupée(s)</div>
           </button>`;
         }).join("")}
+        <button class="card pad" style="text-align:left;cursor:pointer" onclick="view='emporter';render()">
+          <div class="label" style="margin-bottom:8px">🟠 À emporter</div>
+          <div class="v" style="font-size:22px;font-weight:700">${cmdsEmporterJour.length} commande${cmdsEmporterJour.length > 1 ? "s" : ""}</div>
+          <div class="s" style="color:var(--ink2)">aujourd'hui</div>
+        </button>
       </div>`;
     return;
   }
@@ -1227,13 +1874,16 @@ function vTables() {
   $("#main").innerHTML = head(ZONES[zoneChoisie], `
       <button class="btn ghost sm" onclick="zoneChoisie=null;render()">← Toutes les zones</button>
       ${currentRole === "admin" ? `<button class="btn sm" onclick="ajouterTableZone('${zoneChoisie}')">+ Table</button>` : ""}
-    `) +
+    `) + occBanner +
     (zoneChoisie === "vip" ? `<p style="margin:0 0 14px;color:var(--ink2);font-size:13.5px">Tarif : <b>${fmt(PRIX_VIP_HEURE)} / heure</b>. Une alerte prévient la caissière dès que le temps réservé est écoulé.</p>` : "") + `
     <div class="tables">
       ${dans.map(t => `
-        <button class="tbl ${t.occ ? "occ" : "libre"}" onclick="clickTable('${t.id}')">
+        <button class="tbl ${t.etatTable === "apayer" ? "apayer" : t.etatTable === "encours" ? "occ" : "libre"}" onclick="clickTable('${t.id}')">
           <div class="n">${esc(t.nom)}</div>
-          <div class="s">${t.reservation ? infoReservationVIP(t.reservation) : (t.occ ? `${t.cmd.num} · ${fmt(t.cmd.total)}` : "Libre")}</div>
+          <div class="s">${t.reservation ? infoReservationVIP(t.reservation) :
+            t.etatTable === "libre" ? "🟢 Libre" :
+            t.etatTable === "apayer" ? `🔴 À payer · ${fmt(t.total)}` :
+            `🟠 En cours · ${t.nbCommandes} commande${t.nbCommandes > 1 ? "s" : ""} · ${fmt(t.total)}`}</div>
         </button>`).join("") || `<div class="empty">Aucune table dans cette zone.</div>`}
     </div>`;
 }
@@ -1257,17 +1907,19 @@ function saveTableZone(zone) {
   DB.tables.push({ id: uid(), nom, zone });
   save(); closeModal(); toast("Table ajoutée"); render();
 }
+let sessionActive = null, tableSessionAffichee = null;
 function demarrerCommandeTable(id) {
   const t = tablesEtat().find(x => x.id === id);
   if (!t) return;
-  cartType = "surplace"; cartTable = t.nom; catFilter = "all"; cart = {};
+  const session = t.session || ouvrirSession(id);
+  sessionActive = session.id;
+  cartType = "surplace"; cartTable = t.nom; cartClient = ""; cartRemise = 0; catFilter = "all"; cart = {};
   view = currentRole === "admin" ? "commandes" : "commande-resto";
-  render(); toast(`Nouvelle commande — ${t.nom}, direction le menu`);
+  render(); toast(`${t.session ? "Nouvelle commande — " : "Table ouverte — "}${t.nom}, direction le menu`);
 }
 function clickTable(id) {
   const t = tablesEtat().find(x => x.id === id);
   if (!t) return;
-  const vueCommande = currentRole === "admin" ? "commandes" : "commande-resto";
 
   if (t.zone === "vip" && t.reservation) {
     const ecoule = new Date(t.reservation.finPrevue).getTime() <= Date.now();
@@ -1293,7 +1945,7 @@ function clickTable(id) {
     return;
   }
 
-  if (t.occ) { view = vueCommande; render(); toast(`${t.nom} → commande ${t.cmd.num}`); }
+  if (t.session) { tableSessionAffichee = t.id; view = "table-session"; render(); }
   else demarrerCommandeTable(id);
 }
 function reserverSalleVIP(id) {
@@ -1302,9 +1954,10 @@ function reserverSalleVIP(id) {
   const debut = new Date();
   const fin = new Date(debut.getTime() + heures * 3600000);
   t.reservation = { debut: debut.toISOString(), finPrevue: fin.toISOString(), heures, alerte: false };
+  const session = sessionOuvertePour(id) || ouvrirSession(id);
   const prix = heures * PRIX_VIP_HEURE;
   const c = {
-    id: uid(), num: nextNum(), date: debut.toISOString(), type: "surplace", table: t.nom,
+    id: uid(), num: nextNum(), date: debut.toISOString(), type: "surplace", table: t.nom, sessionId: session.id,
     items: [{ pid: null, nom: `Location Salle VIP (${heures} h)`, prix, qte: 1 }],
     total: prix, statut: "attente", paye: false, paiement: null,
   };
@@ -1317,14 +1970,117 @@ function prolongerReservationVIP(id) {
   const base = t.reservation && new Date(t.reservation.finPrevue).getTime() > Date.now() ? new Date(t.reservation.finPrevue) : new Date();
   const fin = new Date(base.getTime() + 3600000);
   t.reservation = { debut: t.reservation.debut, finPrevue: fin.toISOString(), heures: (t.reservation.heures || 0) + 1, alerte: false };
+  const session = sessionOuvertePour(id) || ouvrirSession(id);
   const prix = PRIX_VIP_HEURE;
   DB.commandes.unshift({
-    id: uid(), num: nextNum(), date: new Date().toISOString(), type: "surplace", table: t.nom,
+    id: uid(), num: nextNum(), date: new Date().toISOString(), type: "surplace", table: t.nom, sessionId: session.id,
     items: [{ pid: null, nom: "Location Salle VIP (prolongation 1 h)", prix, qte: 1 }],
     total: prix, statut: "attente", paye: false, paiement: null,
   });
   logJ(`Prolongation ${t.nom} d'1 h (${fmt(prix)})`);
   save(); closeModal(); toast(`${t.nom} prolongée d'1 h`); render();
+}
+/* ---- Détail d'une table ouverte : historique des commandes + facture consolidée ---- */
+function vTableSession() {
+  const t = tablesEtat().find(x => x.id === tableSessionAffichee);
+  if (!t || !t.session) { view = "tables"; render(); return; }
+  const cmds = commandesDeSession(t.session.id).sort((a, b) => a.date.localeCompare(b.date));
+  const apayer = t.session.etat === "addition";
+
+  $("#main").innerHTML = head(t.nom, `<button class="btn ghost sm" onclick="view='tables';render()">← Retour aux tables</button>`) + `
+    <div class="grid-tiles">
+      <div class="card tile"><div class="label">Statut</div><div class="v" style="font-size:18px">${apayer ? "🔴 À payer" : "🟠 En cours"}</div></div>
+      <div class="card tile"><div class="label">Commandes</div><div class="v num">${cmds.length}</div></div>
+      <div class="card tile"><div class="label">Total table</div><div class="v num">${fmt(t.total)}</div></div>
+    </div>
+    <div class="toolbar">
+      <button class="btn primary" onclick="demarrerCommandeTable('${t.id}')">+ Recommander</button>
+      ${!apayer ? `<button class="btn ok" onclick="demanderAdditionSession('${t.session.id}')">Facture</button>` : `<button class="btn ok" onclick="encaisserSession('${t.session.id}')">Encaisser ${fmt(t.total)}</button>`}
+    </div>
+    <div class="label" style="margin:16px 0 10px">Historique des commandes</div>
+    ${cmds.map(c => `
+      <div class="card pad" style="margin-bottom:10px">
+        <div class="top" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <b class="num">${c.num}</b>
+          <span class="num" style="color:var(--ink2)">${hhmm(c.date)} · <span class="pill ${c.statut}">${STATUTS[c.statut]}</span></span>
+        </div>
+        <ul style="margin:0;padding:0;list-style:none;font-size:13.5px">
+          ${c.items.map(i => `<li style="display:flex;justify-content:space-between;padding:1.5px 0"><span class="num">${i.qte}× ${esc(i.nom)}</span><span class="num">${fmt(i.prix * i.qte)}</span></li>`).join("")}
+        </ul>
+        <div style="text-align:right;font-weight:700;margin-top:6px" class="num">${fmt(c.total)}</div>
+      </div>`).join("") || `<div class="empty">Aucune commande pour l'instant.</div>`}
+    <div class="card pad" style="text-align:right;font-weight:800;font-size:17px">
+      <span style="font-weight:600;font-size:14px;color:var(--ink2);margin-right:10px">TOTAL TABLE</span><span class="num">${fmt(t.total)}</span>
+    </div>`;
+}
+function demanderAdditionSession(sessionId) {
+  const s = DB.sessions.find(x => x.id === sessionId);
+  s.etat = "addition"; save();
+  logJ(`Addition demandée — ${DB.tables.find(t => t.id === s.tableId)?.nom}`);
+  toast("Addition demandée"); render();
+}
+function encaisserSession(sessionId) {
+  const s = DB.sessions.find(x => x.id === sessionId);
+  const cmds = commandesDeSession(sessionId);
+  const total = cmds.reduce((sum, c) => sum + c.total, 0);
+  const t = DB.tables.find(x => x.id === s.tableId);
+  openPayModal(total, paiement => {
+    cmds.forEach(c => { c.paye = true; c.paiement = paiement; });
+    save(); closeModal();
+    logJ(`Table ${t.nom} encaissée (${fmt(total)})`);
+    toast(`${t.nom} encaissée`);
+    const items = cmds.flatMap(c => c.items);
+    creerFactureAuto({ items, total, paiement, client: t.nom, cmdNum: cmds.map(c => c.num).join(", "), sessionId, type: "surplace", table: t.nom });
+    genererFactureSession(sessionId, () => clôturerSession(sessionId));
+  });
+}
+function clôturerSession(sessionId) {
+  const s = DB.sessions.find(x => x.id === sessionId);
+  s.etat = "fermee"; s.fermeLe = new Date().toISOString();
+  save();
+  const t = DB.tables.find(x => x.id === s.tableId);
+  logJ(`Table ${t.nom} clôturée`);
+  toast(`${t.nom} libérée`);
+  view = "tables"; render();
+}
+function genererFactureSession(sessionId, apresFermeture) {
+  const s = DB.sessions.find(x => x.id === sessionId);
+  const t = DB.tables.find(x => x.id === s.tableId);
+  const cmds = commandesDeSession(sessionId);
+  const total = cmds.reduce((sum, c) => sum + c.total, 0);
+  const items = cmds.flatMap(c => c.items);
+  const texte = receiptTexteSession(t, cmds, total);
+  openModal("Facture — " + t.nom, `
+    <div class="receipt">${esc(texte)}</div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn primary" style="flex:1" onclick="imprimerFactureSession('${sessionId}')">Imprimer</button>
+      <button class="btn" style="flex:1" onclick="closeModal();${apresFermeture ? "clôturerSession('" + sessionId + "')" : ""}">Fermer</button>
+    </div>`);
+}
+function receiptTexteSession(t, cmds, total) {
+  const S = DB.settings;
+  const l = (a, b) => a.padEnd(24).slice(0, 24) + String(b).padStart(10) + "\n";
+  let texte = `${S.nom}\n${S.ville}\n${"—".repeat(17)}\n`;
+  texte += `Facture table — ${t.nom}\n${new Date().toLocaleDateString("fr-FR")} ${new Date().toTimeString().slice(0, 5)}\n${"—".repeat(17)}\n`;
+  cmds.forEach(c => {
+    texte += `${c.num} (${hhmm(c.date)})\n`;
+    c.items.forEach(i => { texte += l(`  ${i.qte}× ${i.nom}`, (i.prix * i.qte).toLocaleString("fr-FR")); });
+  });
+  texte += `${"—".repeat(17)}\n`;
+  texte += l("TOTAL " + S.devise, total.toLocaleString("fr-FR"));
+  if (S.tva > 0) texte += l(`dont TVA ${S.tva}%`, Math.round(total * S.tva / (100 + S.tva)).toLocaleString("fr-FR"));
+  texte += `${"—".repeat(17)}\nMerci de votre visite !\n`;
+  return texte;
+}
+function imprimerFactureSession(sessionId) {
+  const s = DB.sessions.find(x => x.id === sessionId);
+  const t = DB.tables.find(x => x.id === s.tableId);
+  const cmds = commandesDeSession(sessionId);
+  const total = cmds.reduce((sum, c) => sum + c.total, 0);
+  const pa = document.getElementById("print-area");
+  pa.className = "";
+  pa.textContent = receiptTexteSession(t, cmds, total);
+  window.print();
 }
 function libererSalleVIP(id) {
   const t = DB.tables.find(x => x.id === id);
@@ -1345,6 +2101,44 @@ function verifierReservationsVIP() {
   if (alerte) { save(); if (view === "tables") render(); }
 }
 setInterval(verifierReservationsVIP, 20000);
+setInterval(() => { if (currentRole && view === "commande") render(); }, 30000);
+
+/* ================= Commandes à emporter (indépendantes des tables) ================= */
+function vEmporter() {
+  const cmds = DB.commandes.filter(c => c.type === "emporter").sort((a, b) => b.date.localeCompare(a.date));
+  const enCoursListe = cmds.filter(c => !c.paye && c.statut !== "annulee");
+  const historique = cmds.filter(c => c.paye || c.statut === "annulee").slice(0, 30);
+
+  $("#main").innerHTML = head("Commandes à emporter", `
+      <button class="btn ghost sm" onclick="view='tables';render()">← Retour aux tables</button>
+      <button class="btn primary" onclick="nouvelleCommandeEmporter()">+ Nouvelle commande</button>
+    `) +
+    `<div class="label" style="margin-bottom:10px">À encaisser (${enCoursListe.length})</div>
+    <div class="kcards" style="margin-bottom:20px">
+      ${enCoursListe.map(c => carteEmporter(c, true)).join("") || `<div class="empty">Aucune commande en attente.</div>`}
+    </div>
+    <div class="label" style="margin-bottom:10px">Historique</div>
+    <div class="kcards">${historique.map(c => carteEmporter(c, false)).join("") || `<div class="empty">—</div>`}</div>`;
+}
+function carteEmporter(c, actif) {
+  return `<div class="card order">
+    <div class="top"><b class="num">${c.num}</b><span class="pill ${c.paye ? "paye" : "impaye"}">${c.paye ? "Payée" : "À encaisser"}</span></div>
+    <div class="meta num">${hhmm(c.date)} · <span class="pill ${c.statut}">${STATUTS[c.statut]}</span></div>
+    <ul>${c.items.map(i => `<li><span class="num">${i.qte}× ${esc(i.nom)}</span><span class="num">${fmt(i.prix * i.qte)}</span></li>`).join("")}</ul>
+    <div style="text-align:right;font-weight:700;margin-bottom:8px" class="num">${fmt(c.total)}</div>
+    <div class="acts">
+      ${actif && !c.paye ? `<button class="btn ok sm" onclick="payOrder('${c.id}')">Encaisser</button>` : ""}
+      ${c.paye ? `<button class="btn sm" onclick="showReceipt(DB.commandes.find(x=>x.id==='${c.id}'))">Facture</button>` : ""}
+      ${actif ? `<button class="btn danger sm" onclick="cancelOrder('${c.id}')">Annuler</button>` : ""}
+    </div>
+  </div>`;
+}
+function nouvelleCommandeEmporter() {
+  cartType = "emporter"; cartTable = ""; cartClient = ""; cartRemise = 0; sessionActive = null; catFilter = "all"; cart = {};
+  view = currentRole === "admin" ? "commandes" : "commande-resto";
+  afficherNouvelleCommande = true;
+  render();
+}
 
 /* ================= Menu ================= */
 function vRestaurant() {
@@ -1372,15 +2166,35 @@ function vRestaurant() {
 }
 
 /* ================= Catégories (module dédié) ================= */
+function deplacerCat(id, sens) {
+  const i = DB.cats.findIndex(c => c.id === id);
+  const j = i + sens;
+  if (i < 0 || j < 0 || j >= DB.cats.length) return;
+  [DB.cats[i], DB.cats[j]] = [DB.cats[j], DB.cats[i]];
+  save(); render();
+}
+function toggleCatActive(id) {
+  const cat = DB.cats.find(c => c.id === id);
+  cat.active = cat.active === false ? true : false;
+  logJ(`Catégorie « ${cat.nom} » ${cat.active === false ? "désactivée" : "activée"}`);
+  save(); render();
+}
 function vCategories() {
   $("#main").innerHTML = head("Catégories", `<button class="btn primary" onclick="addCat()">+ Nouvelle catégorie</button>`) + `
-    <div class="card"><table><thead><tr><th></th><th>Nom</th><th class="tr-num">Plats</th><th></th></tr></thead><tbody>
-      ${DB.cats.map(cat => {
+    <p style="margin:0 0 14px;color:var(--ink2);font-size:13.5px">Utilisez les flèches pour réordonner l'affichage dans la caisse. Une catégorie désactivée n'apparaît plus pour la caissière mais reste modifiable ici.</p>
+    <div class="card">${DB.cats.length ? `<table><thead><tr><th></th><th></th><th>Nom</th><th class="tr-num">Plats</th><th>Statut</th><th></th></tr></thead><tbody>
+      ${DB.cats.map((cat, i) => {
         const n = DB.produits.filter(p => p.cat === cat.id).length;
-        return `<tr>
+        const actif = cat.active !== false;
+        return `<tr style="${actif ? "" : "opacity:.55"}">
+          <td><div style="display:flex;flex-direction:column;gap:2px">
+            <button class="btn ghost sm" style="padding:2px 6px" ${i === 0 ? "disabled" : ""} onclick="deplacerCat('${cat.id}',-1)" aria-label="Monter">▲</button>
+            <button class="btn ghost sm" style="padding:2px 6px" ${i === DB.cats.length - 1 ? "disabled" : ""} onclick="deplacerCat('${cat.id}',1)" aria-label="Descendre">▼</button>
+          </div></td>
           <td>${cat.img ? `<img class="cat-thumb" src="${cat.img}" alt="">` : `<span class="cat-thumb">${esc(cat.nom.charAt(0).toUpperCase())}</span>`}</td>
           <td><b>${esc(cat.nom)}</b></td>
           <td class="tr-num num">${n}</td>
+          <td><label class="switch"><input type="checkbox" ${actif ? "checked" : ""} onchange="toggleCatActive('${cat.id}')"><i></i></label></td>
           <td style="text-align:right">
             <label class="btn sm" style="cursor:pointer">${cat.img ? "Changer l'image" : "Ajouter une image"}
               <input type="file" accept="image/*" style="display:none" onchange="setCatImg('${cat.id}', this)"></label>
@@ -1388,8 +2202,9 @@ function vCategories() {
             <button class="btn sm" onclick="renommerCat('${cat.id}')">Renommer</button>
             <button class="btn danger sm" onclick="delCat('${cat.id}')">Supprimer</button>
           </td></tr>`;
-      }).join("") || `<tr><td colspan="4" class="empty">Aucune catégorie.</td></tr>`}
-    </tbody></table></div>`;
+      }).join("")}
+    </tbody></table>` : `<div class="empty-state"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h7v7H4zM13 6h7v7h-7zM4 17h7v2H4zM13 17h7v2h-7z"/></svg>
+      <p>Aucune catégorie pour l'instant.</p><button class="btn primary" onclick="addCat()">+ Nouvelle catégorie</button></div>`}</div>`;
 }
 function renommerCat(id) {
   const cat = DB.cats.find(c => c.id === id);
@@ -1497,10 +2312,25 @@ function delCat(id) {
 
 /* ================= Stock ================= */
 function vStock() {
+  const rupture = DB.stock.filter(s => s.qte <= 0);
+  const faible = DB.stock.filter(s => s.qte > 0 && s.qte <= s.seuil);
+  const dispoPct = DB.stock.length ? Math.round((DB.stock.length - rupture.length - faible.length) / DB.stock.length * 100) : 0;
   $("#main").innerHTML = head("Stock", `<button class="btn primary" onclick="editStock('')">+ Ajouter un article</button>`) + `
-    <div class="card">
-      <table><thead><tr><th>Article</th><th class="tr-num">Quantité</th><th class="tr-num">Seuil d'alerte</th><th>État</th><th></th></tr></thead><tbody>
+    <div class="grid-tiles">
+      <div class="card tile kpi-big">
+        <div class="label">Stock disponible</div><div class="v num" style="color:var(--ok)">${dispoPct}%</div>
+        <div style="height:6px;border-radius:99px;background:var(--surface2);overflow:hidden;margin-top:10px">
+          <div style="height:100%;width:${dispoPct}%;background:var(--ok);border-radius:99px"></div>
+        </div>
+        <div class="s" style="margin-top:6px">${DB.stock.length} article(s) au total</div>
+      </div>
+      <div class="card tile kpi-big"><div class="label">Stock faible</div><div class="v num" style="color:var(--warn)">${faible.length}</div><div class="s">🟠 produit(s) sous le seuil d'alerte</div></div>
+      <div class="card tile kpi-big"><div class="label">Rupture</div><div class="v num" style="color:var(--danger)">${rupture.length}</div><div class="s">🔴 produit(s) à quantité zéro</div></div>
+    </div>
+    <div class="card">${DB.stock.length ? `
+      <table><thead><tr><th></th><th>Article</th><th class="tr-num">Quantité</th><th class="tr-num">Seuil d'alerte</th><th>État</th><th></th></tr></thead><tbody>
         ${DB.stock.map(s => `<tr>
+          <td>${s.qte <= 0 ? "🔴" : s.qte <= s.seuil ? "🟠" : "🟢"}</td>
           <td>${esc(s.nom)}</td>
           <td class="tr-num"><span class="stock-qty">
             <button onclick="adjStock('${s.id}',-1)" aria-label="Diminuer">−</button>
@@ -1508,12 +2338,13 @@ function vStock() {
             <button onclick="adjStock('${s.id}',1)" aria-label="Augmenter">+</button>
           </span></td>
           <td class="tr-num num">${s.seuil}</td>
-          <td>${s.qte <= s.seuil ? `<span class="pill impaye">Rupture proche</span>` : `<span class="pill paye">OK</span>`}</td>
+          <td>${s.qte <= 0 ? `<span class="pill impaye">Rupture</span>` : s.qte <= s.seuil ? `<span class="pill attente">Stock faible</span>` : `<span class="pill paye">OK</span>`}</td>
           <td style="text-align:right">
             <button class="btn sm" onclick="editStock('${s.id}')">Modifier</button>
             <button class="btn danger sm" onclick="delStock('${s.id}')">Suppr.</button>
-          </td></tr>`).join("") || `<tr><td colspan="5" class="empty">Aucun article en stock.</td></tr>`}
-      </tbody></table>
+          </td></tr>`).join("")}
+      </tbody></table>` : `<div class="empty-state"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l9 5v8l-9 5-9-5V8zM12 3v18M3 8l9 5 9-5"/></svg>
+      <p>Aucun article en stock.</p><button class="btn primary" onclick="editStock('')">+ Ajouter un article</button></div>`}
     </div>`;
 }
 function adjStock(id, d) { const s = DB.stock.find(x => x.id === id); s.qte = Math.max(0, s.qte + d); save(); render(); }
@@ -1577,26 +2408,159 @@ function enLettres(n) {
   return s;
 }
 
+/* ================= Historique des ventes (factures) — filtres et statistiques ================= */
+let factPeriode = "jour", factDe = today(), factA = today();
+let factNum = "", factClient = "", factCaissier = "all", factMode = "all";
+function factRange() {
+  const now = new Date();
+  const debutJour = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+  const finJour = d => { const x = new Date(d); x.setHours(23, 59, 59, 999); return x; };
+  if (factPeriode === "hier") {
+    const h = new Date(now); h.setDate(h.getDate() - 1);
+    return { de: debutJour(h), a: finJour(h) };
+  }
+  if (factPeriode === "semaine") {
+    const j = (now.getDay() + 6) % 7;
+    const lundi = new Date(now); lundi.setDate(now.getDate() - j);
+    return { de: debutJour(lundi), a: finJour(now) };
+  }
+  if (factPeriode === "mois") {
+    return { de: debutJour(new Date(now.getFullYear(), now.getMonth(), 1)), a: finJour(now) };
+  }
+  if (factPeriode === "perso") {
+    return { de: debutJour(new Date(factDe)), a: finJour(new Date(factA)) };
+  }
+  return { de: debutJour(now), a: finJour(now) };
+}
+function facturesFiltrees() {
+  const { de, a } = factRange();
+  return DB.factures.filter(f => {
+    const d = new Date(f.date);
+    if (d < de || d > a) return false;
+    if (factNum.trim() && !normTxt(f.num).includes(normTxt(factNum.trim()))) return false;
+    if (factClient.trim() && !normTxt(f.client.nom).includes(normTxt(factClient.trim()))) return false;
+    if (factCaissier !== "all" && f.caissier !== factCaissier) return false;
+    if (factMode !== "all" && (!f.paiement || f.paiement.mode !== factMode)) return false;
+    return true;
+  });
+}
+function setFactPeriode(p) { factPeriode = p; render(); }
+function appliquerFiltresFactures() {
+  factDe = $("#hv-de") ? $("#hv-de").value || factDe : factDe;
+  factA = $("#hv-a") ? $("#hv-a").value || factA : factA;
+  factNum = $("#hv-num").value;
+  factClient = $("#hv-client").value;
+  factCaissier = $("#hv-caissier").value;
+  factMode = $("#hv-mode").value;
+  render();
+}
+function reinitialiserFiltresFactures() {
+  factPeriode = "jour"; factDe = today(); factA = today();
+  factNum = ""; factClient = ""; factCaissier = "all"; factMode = "all";
+  render();
+}
 function vFactures() {
+  const list = facturesFiltrees();
+  const totalCa = list.reduce((s, f) => s + f.total, 0);
+  const parMode = {};
+  list.forEach(f => { const m = f.paiement ? f.paiement.mode : "especes"; parMode[m] = (parMode[m] || 0) + f.total; });
+  const periodes = [["jour", "Aujourd'hui"], ["hier", "Hier"], ["semaine", "Cette semaine"], ["mois", "Ce mois"], ["perso", "Personnalisé"]];
+
   $("#main").innerHTML = head("Factures") + `
     <p style="margin:0 0 14px;color:var(--ink2);font-size:13.5px">
-      Une facture se crée à partir d'une commande <b>encaissée</b> : bouton « Facture » sur l'écran
-      <b>Commandes</b>, ou depuis le reçu juste après l'encaissement.</p>
-    <div class="card">
-      <table><thead><tr><th>N°</th><th>Date</th><th>Client</th><th>Commande</th><th class="tr-num">Montant</th><th></th></tr></thead><tbody>
-        ${DB.factures.map(f => `<tr>
+      Une facture est générée automatiquement dès qu'une commande ou une table est encaissée.
+      Le nom du client peut être précisé ou modifié depuis la fiche de la facture.</p>
+    <div class="card pad" style="margin-bottom:16px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+        ${periodes.map(([k, lbl]) => `<button class="btn ${factPeriode === k ? "primary" : "ghost"} sm" onclick="setFactPeriode('${k}')">${lbl}</button>`).join("")}
+        ${factPeriode === "perso" ? `
+          <input id="hv-de" type="date" value="${factDe}">
+          <span>→</span>
+          <input id="hv-a" type="date" value="${factA}">` : ""}
+      </div>
+      <div class="formrow" style="flex-wrap:wrap;gap:10px">
+        <div class="field" style="flex:1;min-width:150px"><span>N° de facture</span><input id="hv-num" value="${esc(factNum)}" placeholder="Ex. : FACT-2026-012"></div>
+        <div class="field" style="flex:1;min-width:150px"><span>Client</span><input id="hv-client" value="${esc(factClient)}" placeholder="Nom du client"></div>
+        <div class="field" style="flex:1;min-width:150px"><span>Caissier</span>
+          <select id="hv-caissier"><option value="all" ${factCaissier === "all" ? "selected" : ""}>Tous</option>
+            <option value="Administrateur" ${factCaissier === "Administrateur" ? "selected" : ""}>Administrateur</option>
+            <option value="Caissier" ${factCaissier === "Caissier" ? "selected" : ""}>Caissier</option></select></div>
+        <div class="field" style="flex:1;min-width:150px"><span>Mode de paiement</span>
+          <select id="hv-mode"><option value="all" ${factMode === "all" ? "selected" : ""}>Tous</option>
+            ${Object.entries(MODES).map(([k, v]) => `<option value="${k}" ${factMode === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn primary sm" onclick="appliquerFiltresFactures()">Filtrer</button>
+        <button class="btn ghost sm" onclick="reinitialiserFiltresFactures()">Réinitialiser</button>
+      </div>
+    </div>
+    <div class="grid-tiles">
+      <div class="card tile"><div class="label">Chiffre d'affaires</div><div class="v num">${fmt(totalCa)}</div><div class="s num">${list.length} vente(s)</div></div>
+      ${Object.entries(MODES).map(([k, v]) => `
+        <div class="card tile"><div class="label">${v}</div><div class="v num">${fmt(parMode[k] || 0)}</div><div class="s">montant encaissé</div></div>`).join("")}
+    </div>
+    <div class="card" style="margin-top:16px">${list.length ? `
+      <table><thead><tr><th>N°</th><th>Date</th><th>Client</th><th>Commande</th><th>Caissier</th><th>Mode</th><th class="tr-num">Montant</th><th></th></tr></thead><tbody>
+        ${list.map(f => `<tr>
           <td class="num"><b>${esc(f.num)}</b></td>
-          <td class="num">${new Date(f.date).toLocaleDateString("fr-FR")}</td>
+          <td class="num">${new Date(f.date).toLocaleDateString("fr-FR")} ${hhmm(f.date)}</td>
           <td>${esc(f.client.nom)}</td>
           <td class="num">${esc(f.cmdNum)}</td>
+          <td>${esc(f.caissier || "—")}</td>
+          <td>${f.paiement ? MODES[f.paiement.mode] : "—"}</td>
           <td class="tr-num num">${fmt(f.total)}</td>
           <td style="text-align:right">
             <button class="btn sm" onclick="showFacture('${f.id}')">Voir</button>
             <button class="btn sm" onclick="printFacture('${f.id}')">Imprimer</button>
+            <button class="btn sm" onclick="printFacture('${f.id}')" title="Choisissez « Microsoft Print to PDF »">PDF</button>
             <button class="btn danger sm" onclick="delFacture('${f.id}')">Suppr.</button>
-          </td></tr>`).join("") || `<tr><td colspan="6" class="empty">Aucune facture émise pour l'instant.</td></tr>`}
-      </tbody></table>
+          </td></tr>`).join("")}
+      </tbody></table>` : `<div class="empty-state">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h6M9 16h6"/></svg>
+        <p>Aucune facture pour cette période ou ces filtres.</p>
+        <button class="btn ghost sm" onclick="reinitialiserFiltresFactures()">Réinitialiser les filtres</button>
+      </div>`}
     </div>`;
+}
+/* Génération automatique de facture — appelée dès qu'un paiement est validé (commande individuelle
+   ou session de table), sans exiger de nom de client. Le client peut être précisé/complété ensuite
+   via editFactureClient(). */
+function creerFactureAuto({ items, total, sousTotal, remise, paiement, client, cmdNum, orderId, sessionId, type, table }) {
+  const f = {
+    id: uid(),
+    num: "FACT-" + new Date().getFullYear() + "-" + String(++DB.counterF).padStart(3, "0"),
+    date: new Date().toISOString(),
+    orderId: orderId || null, sessionId: sessionId || null, cmdNum,
+    items: items.map(i => ({ ...i })), sousTotal: sousTotal != null ? sousTotal : total, remise: remise || 0, total,
+    paiement: paiement ? { ...paiement } : null,
+    client: { nom: client, nif: "", tel: "" },
+    caissier: currentRole === "admin" ? "Administrateur" : "Caissier",
+    type: type || "surplace", table: table || null,
+  };
+  DB.factures.unshift(f);
+  logJ(`Facture ${f.num} générée automatiquement pour « ${client} » (${fmt(total)})`);
+  save();
+  return f;
+}
+function editFactureClient(id) {
+  const f = DB.factures.find(x => x.id === id);
+  if (!f) return;
+  openModal("Informations client — " + f.num, `
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="field"><span>Nom du client ou de la société</span><input id="fc-nom" value="${esc(f.client.nom)}"></div>
+      <div class="field"><span>NIF du client (facultatif)</span><input id="fc-nif" value="${esc(f.client.nif || "")}"></div>
+      <div class="field"><span>Téléphone (facultatif)</span><input id="fc-tel" inputmode="tel" value="${esc(f.client.tel || "")}"></div>
+      <button class="btn primary" onclick="saveFactureClient('${id}')">Enregistrer</button>
+    </div>`);
+}
+function saveFactureClient(id) {
+  const f = DB.factures.find(x => x.id === id);
+  const nom = $("#fc-nom").value.trim();
+  if (!nom) { toast("Renseignez le nom du client"); return; }
+  f.client = { nom, nif: $("#fc-nif").value.trim(), tel: $("#fc-tel").value.trim() };
+  logJ(`Informations client mises à jour sur la facture ${f.num}`);
+  save();
+  closeModal(); showFacture(id);
 }
 function newFacture(orderId) {
   const c = DB.commandes.find(x => x.id === orderId);
@@ -1649,23 +2613,29 @@ function factureHTML(f) {
       ${f.items.map(i => `<tr><td>${esc(i.nom)}</td><td class="tr-num num">${i.qte}</td><td class="tr-num num">${i.prix.toLocaleString("fr-FR")}</td><td class="tr-num num">${(i.prix * i.qte).toLocaleString("fr-FR")}</td></tr>`).join("")}
     </tbody></table>
     <div class="inv-tot">
+      ${f.remise ? `<span class="num">Sous-total : ${fmt(f.sousTotal)}</span><span class="num">Remise : − ${fmt(f.remise)}</span>` : ""}
       ${S.tva > 0 ? `<span class="num">Total HT : ${fmt(ht)}</span><span class="num">TVA ${S.tva} % : ${fmt(tva)}</span>` : ""}
-      <span class="t num">Total TTC : ${fmt(f.total)}</span>
+      <span class="t num">TOTAL : ${fmt(f.total)}</span>
+      ${f.paiement ? `<span class="num">Montant reçu : ${fmt(f.paiement.recu)}</span>${f.paiement.rendu ? `<span class="num">Monnaie rendue : ${fmt(f.paiement.rendu)}</span>` : ""}` : ""}
     </div>
     <p class="inv-words">Arrêtée la présente facture à la somme de <b>${enLettres(f.total)} ${devLettres}</b>.</p>
     <div class="inv-foot">
-      <div>${f.paiement ? `Réglée le ${new Date(f.date).toLocaleDateString("fr-FR")}<br>Mode de paiement : ${MODES[f.paiement.mode]}` : "En attente de règlement"}</div>
+      <div>${f.paiement ? `Réglée le ${new Date(f.date).toLocaleDateString("fr-FR")}<br>Mode de paiement : ${MODES[f.paiement.mode]}<br>Caissier : ${esc(f.caissier || "—")}` : "En attente de règlement"}</div>
       <div class="inv-sign">Le gérant<div class="line">Signature et cachet</div></div>
     </div>
+    <p style="text-align:center;color:var(--ink2);font-size:12px;margin-top:14px">Merci pour votre visite !</p>
   </div>`;
 }
 function showFacture(id) {
   const f = DB.factures.find(x => x.id === id);
   if (!f) return;
   openModal("Facture " + f.num, factureHTML(f) + `
-    <div style="display:flex;gap:8px;margin-top:14px">
-      <button class="btn primary" style="flex:1" onclick="printFacture('${f.id}')">Imprimer</button>
-      <button class="btn" style="flex:1" onclick="closeModal()">Fermer</button>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn primary" style="flex:1;min-width:120px" onclick="printFacture('${f.id}')">Imprimer / Réimprimer</button>
+      <button class="btn" style="flex:1;min-width:120px" onclick="printFacture('${f.id}')" title="Choisissez « Microsoft Print to PDF » dans la fenêtre d'impression">Télécharger PDF</button>
+      <button class="btn" style="flex:1;min-width:120px" onclick="editFactureClient('${f.id}')">Modifier le client</button>
+      <button class="btn ghost" style="flex:1;min-width:120px" onclick="closeModal();afficherNouvelleCommande=true;cart={};cartTable='';cartClient='';cartRemise=0;render()">+ Nouvelle commande</button>
+      <button class="btn ghost" style="flex:1;min-width:120px" onclick="closeModal()">Fermer</button>
     </div>`);
 }
 function printFacture(id) {
@@ -1685,9 +2655,88 @@ function delFacture(id) {
   }, true);
 }
 
+/* ================= Comptabilité (accessible caissier) ================= */
+let comptaPeriode = "jour", comptaDe = today(), comptaA = today();
+function setComptaPeriode(p) { comptaPeriode = p; render(); }
+function setComptaCustom() {
+  comptaDe = $("#cpt-de").value || comptaDe;
+  comptaA = $("#cpt-a").value || comptaA;
+  comptaPeriode = "perso";
+  render();
+}
+function zoneDeCommande(c) {
+  if (c.type === "emporter") return "emporter";
+  if (c.sessionId) {
+    const s = DB.sessions.find(x => x.id === c.sessionId);
+    const t = s && DB.tables.find(x => x.id === s.tableId);
+    if (t) return t.zone;
+  }
+  if (c.table) {
+    const t = DB.tables.find(x => x.nom === c.table);
+    if (t) return t.zone;
+  }
+  return null;
+}
+const ZONES_COMPTA = { interieur: "Intérieur", exterieur: "Extérieur", vip: "Salle VIP", emporter: "À emporter" };
+function comptaRange() {
+  const now = new Date();
+  const debutJour = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+  const finJour = d => { const x = new Date(d); x.setHours(23, 59, 59, 999); return x; };
+  if (comptaPeriode === "semaine") {
+    const j = (now.getDay() + 6) % 7;
+    const lundi = new Date(now); lundi.setDate(now.getDate() - j);
+    return { de: debutJour(lundi), a: finJour(now) };
+  }
+  if (comptaPeriode === "mois") {
+    return { de: debutJour(new Date(now.getFullYear(), now.getMonth(), 1)), a: finJour(now) };
+  }
+  if (comptaPeriode === "perso") {
+    return { de: debutJour(new Date(comptaDe)), a: finJour(new Date(comptaA)) };
+  }
+  return { de: debutJour(now), a: finJour(now) };
+}
+function vComptabilite() {
+  const { de, a } = comptaRange();
+  const valides = DB.commandes.filter(c => c.paye && c.statut !== "annulee" && new Date(c.date) >= de && new Date(c.date) <= a);
+  const parZone = {};
+  Object.keys(ZONES_COMPTA).forEach(z => parZone[z] = { ca: 0, n: 0 });
+  const horsZone = { ca: 0, n: 0 };
+  valides.forEach(c => {
+    const z = zoneDeCommande(c);
+    if (z && parZone[z]) { parZone[z].ca += c.total; parZone[z].n++; }
+    else { horsZone.ca += c.total; horsZone.n++; }
+  });
+  const totalCa = valides.reduce((s, c) => s + c.total, 0);
+  const periodes = [["jour", "Aujourd'hui"], ["semaine", "Cette semaine"], ["mois", "Ce mois"], ["perso", "Personnalisé"]];
+
+  $("#main").innerHTML = head("Comptabilité") + `
+    <div class="card pad" style="margin-bottom:16px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        ${periodes.map(([k, lbl]) => `<button class="btn ${comptaPeriode === k ? "primary" : "ghost"} sm" onclick="setComptaPeriode('${k}')">${lbl}</button>`).join("")}
+        ${comptaPeriode === "perso" ? `
+          <input id="cpt-de" type="date" value="${comptaDe}" style="margin-left:8px">
+          <span>→</span>
+          <input id="cpt-a" type="date" value="${comptaA}">
+          <button class="btn sm" onclick="setComptaCustom()">Appliquer</button>` : ""}
+      </div>
+    </div>
+    <div class="grid-tiles">
+      <div class="card tile kpi-big"><div class="label">Chiffre d'affaires</div><div class="v num" style="color:var(--ok)">${fmt(totalCa)}</div><div class="s num">${valides.length} commande(s) encaissée(s)</div></div>
+      ${Object.entries(ZONES_COMPTA).map(([k, lbl]) => `
+        <div class="card tile kpi-big"><div class="label">${lbl}</div><div class="v num">${fmt(parZone[k].ca)}</div><div class="s num">${parZone[k].n} commande(s)</div></div>`).join("")}
+    </div>
+    ${horsZone.n ? `<p style="color:var(--ink2);font-size:12.5px">${horsZone.n} commande(s) encaissée(s) sans table identifiable (${fmt(horsZone.ca)}) — non réparties par zone.</p>` : ""}`;
+}
+
 /* ================= Rapports ================= */
 function vRapports() {
   const valides = DB.commandes.filter(c => c.statut !== "annulee" && c.paye);
+  const now = new Date();
+  const debutSemaine = new Date(now); debutSemaine.setDate(now.getDate() - 6); debutSemaine.setHours(0, 0, 0, 0);
+  const debutMois = new Date(now.getFullYear(), now.getMonth(), 1);
+  const caJourPerf = valides.filter(duJour).reduce((s, c) => s + c.total, 0);
+  const caSemainePerf = valides.filter(c => new Date(c.date) >= debutSemaine).reduce((s, c) => s + c.total, 0);
+  const caMoisPerf = valides.filter(c => new Date(c.date) >= debutMois).reduce((s, c) => s + c.total, 0);
   const jours = [];
   for (let i = 6; i >= 0; i--) {
     const d = new Date(); d.setDate(d.getDate() - i);
@@ -1707,10 +2756,16 @@ function vRapports() {
   const totalCa = valides.reduce((s, c) => s + c.total, 0);
 
   $("#main").innerHTML = head("Rapport", `<button class="btn primary" onclick="exportExcel()">Exporter en Excel</button>`) + `
+    <div class="label" style="margin-bottom:10px">Performance</div>
     <div class="grid-tiles">
-      <div class="card tile"><div class="label">Recettes totales</div><div class="v num">${fmt(totalCa)}</div><div class="s num">${valides.length} commande(s) encaissée(s)</div></div>
+      <div class="card tile kpi-big"><div class="label">CA aujourd'hui</div><div class="v num" style="color:var(--ok)">${fmt(caJourPerf)}</div></div>
+      <div class="card tile kpi-big"><div class="label">Cette semaine</div><div class="v num">${fmt(caSemainePerf)}</div></div>
+      <div class="card tile kpi-big"><div class="label">Ce mois</div><div class="v num">${fmt(caMoisPerf)}</div></div>
+    </div>
+    <div class="grid-tiles">
+      <div class="card tile kpi-big"><div class="label">Recettes totales</div><div class="v num">${fmt(totalCa)}</div><div class="s num">${valides.length} commande(s) encaissée(s)</div></div>
       ${Object.entries(MODES).map(([k, v]) => `
-        <div class="card tile"><div class="label">${v}</div><div class="v num">${fmt(parMode[k] || 0)}</div><div class="s">encaissé via ce mode</div></div>`).join("")}
+        <div class="card tile kpi-big"><div class="label">${v}</div><div class="v num">${fmt(parMode[k] || 0)}</div><div class="s">encaissé via ce mode</div></div>`).join("")}
     </div>
     <div class="cols2">
       <div class="card pad">
@@ -1801,6 +2856,8 @@ function vParams() {
             <div class="field" style="flex:1"><span>Devise</span><input id="p-devise" value="${esc(S.devise)}"></div>
             <div class="field" style="flex:1"><span>TVA (%)</span><input id="p-tva" type="number" min="0" max="100" value="${S.tva}"></div>
           </div>
+          <div class="field"><span>Marge bénéficiaire estimée (%)</span><input id="p-marge" type="number" min="0" max="100" value="${S.margeEstimee}"></div>
+          <p style="margin:0;color:var(--ink2);font-size:12.5px">Utilisée uniquement pour la carte « Bénéfice estimé » du tableau de bord (estimation, pas une comptabilité réelle des coûts).</p>
           <p style="margin:0;color:var(--ink2);font-size:12.5px">Le nombre et le nom des tables se gèrent maintenant dans <b>Tables</b>, zone par zone.</p>
           <button class="btn primary" onclick="saveParams()">Enregistrer</button>
         </div>
@@ -1942,6 +2999,7 @@ function saveParams() {
   S.tel = $("#p-tel").value.trim();
   S.devise = $("#p-devise").value.trim() || "FCFA";
   S.tva = Math.min(100, Math.max(0, +$("#p-tva").value || 0));
+  S.margeEstimee = Math.min(100, Math.max(0, +$("#p-marge").value || 0));
   save(); render(); toast("Paramètres enregistrés");
 }
 function backupJSON() {
@@ -2052,7 +3110,7 @@ function resetAll() {
     DB.securite = sec; DB.journal = journal;
     logJ("Réinitialisation complète des données");
     save();
-    cart = {}; cartTable = ""; catFilter = "all";
+    cart = {}; cartTable = ""; cartClient = ""; cartRemise = 0; catFilter = "all";
     render(); toast("Application réinitialisée");
   }, true);
 }

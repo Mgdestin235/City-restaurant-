@@ -2,3 +2,26 @@ node_modules/
 dist/
 .env
 server/.env
+
+# backup
+.next/
+build/
+.venv/
+venv/
+__pycache__/
+.dart_tool/
+.gradle/
+.expo/
+.vercel/
+.env.*
+*.log
+*.apk
+*.aab
+*.zip
+*.mp4
+*.mov
+local.properties
+*.keystore
+*.jks
+*.pem
+.DS_Store
